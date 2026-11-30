@@ -1,5 +1,6 @@
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { renderSeoHtml } from './seo-static.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const out = resolve(root, 'dist-unified');
@@ -39,19 +40,21 @@ await writeFile(resolve(out, 'config.js'),
   }) + ');\n');
 
 const html = await readFile(resolve(out, 'index.html'), 'utf8');
+const snapshot = JSON.parse(await readFile(resolve(root, 'site/menu.json'), 'utf8'));
 if (/ADM_HASH|sp_adm/.test(html)) {
   throw new Error('Prototype admin hash remains in output');
 }
+await writeFile(resolve(out, 'index.html'), renderSeoHtml(html, '/', snapshot));
 const pages = {
   meni: {
-    title: 'Meni i cene | Sushi Panda',
-    description: 'Pogledajte Sushi Panda meni i cene za Kragujevac, Kraljevo i Jagodinu.',
+    title: 'Sushi meni i cene | Sushi Panda',
+    description: 'Sushi Panda meni i cene: sushi, ramen, poke i pića. Restoran i dostava u Kragujevcu, Kraljevu i Jagodini.',
     image: 'og-meni-2026.jpg',
     imageAlt: 'Sushi Panda meni i cene',
   },
   ketering: {
-    title: 'Sushi ketering | Sushi Panda',
-    description: 'Sushi ketering za proslave i događaje u Kragujevcu, Kraljevu i Jagodini. Pozovite nas ili pišite na WhatsApp.',
+    title: 'Sushi ketering za proslave i firme | Sushi Panda',
+    description: 'Sushi ketering za proslave, slave i firme u Kragujevcu, Kraljevu i Jagodini. Pozovite nas ili pišite na WhatsApp.',
     image: 'og-ketering-2026.jpg',
     imageAlt: 'Sushi Panda ketering za proslave i događaje',
   },
@@ -75,7 +78,10 @@ for (const [path, meta] of Object.entries(pages)) {
     .replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${pageUrl}">`)
     .replace(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${imageUrl}">`)
     .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${pageUrl}">`)
-    .replace('</head>', `${path === 'admin' ? '<meta name="robots" content="noindex,nofollow">\n' : ''}</head>`);
-  await writeFile(resolve(out, `${path}.html`), page);
+    .replace(/<meta name="robots" content="[^"]*">/, path === 'admin'
+      ? '<meta name="robots" content="noindex,nofollow">'
+      : '<meta name="robots" content="index,follow,max-image-preview:large">');
+  await writeFile(resolve(out, `${path}.html`),
+    renderSeoHtml(page, `/${path}`, snapshot));
 }
 console.log('Unified static output built at dist-unified');
