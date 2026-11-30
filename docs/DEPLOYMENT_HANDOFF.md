@@ -19,7 +19,7 @@
 2. В Supabase создана отдельная организация и проект `aeflgdvcljqvtapaxsxs` с размером `nano`; платный план и платные дополнения не выбирались. Миграции из `supabase/migrations/` применены командой `supabase db push`. Схема включает `public.docs`, RLS, `public.admins`, `is_admin()`, `doc_update()`, Realtime и bucket `menu`.
 3. `backend/scripts/import-db.mjs` загрузил 479 документов: `items` 129, `cats` 23, `ingredients` 138, `recipes` 133, `costs` 49, `sales` 2, `settings` 5. Закрытая выгрузка в `db-export/` исключена из Git и сборки.
 4. Проверка живой базы с anon-ключом: видно 153 документа (`items` 129, `cats` 23, `settings/site` 1); `costs`, `recipes`, `ingredients`, `sales` — 0. Служебный ключ видит все 479. `is_admin()` для анонимного клиента возвращает `false`.
-5. Supabase Auth настроен на `https://sushipanda.rs/admin`; публичная регистрация отключена. MFA TOTP и подтверждение почты сохранены включёнными. Повторный `supabase config push` показал, что Auth и Storage совпадают с `supabase/config.toml`.
+5. Supabase Auth настроен на `https://sushipanda.rs/admin`; публичная регистрация отключена, вход по email включён, подтверждение почты включено. 30 ноября создан Auth-пользователь `sushipanda.rs@gmail.com` с паролем, заданным владельцем, и его UID добавлен в `public.admins`. Вход через форму живого `/admin` проверен в Safari: открылась панель с меню, расходами и расчётом маржи. Пароль и служебный ключ не сохранены в репозитории.
 6. PR #1 слит 30 ноября 2026 в production-ветку (`2899f1a`), PR #2 исправил редирект корня поддомена (`e4305d6`). Vercel Production имеет статус `Ready` и собирает `dist-unified` из `vercel.json`.
 7. Живой `https://sushipanda.rs/`, `/meni`, QR-варианты `?grad=kg|kv|ja`, `/ketering`, `/admin` и `/config.js` отвечают 200. В `config.js` указан нужный проект Supabase, секретного ключа нет. `https://catering.sushipanda.rs/` и старые маршруты кейтеринга отвечают 308 на `https://sushipanda.rs/ketering`. Vercel подтвердил DNS поддомена как `configured_correctly`; менять Cloudflare не потребовалось.
 8. Для аудита добавлены отдельные статические OG-картинки 1200×630 в `site/`, `robots.txt` и sitemap на три публичные страницы. Главная откладывает крупное фото кейтеринга до прокрутки, а картинки меню и кейтеринга получают `src` только при открытии разделов. На мобильной ширине 390 px зазор под словом PANDA измерен как 16 px. Настройка `www` сохранена на уровне домена Vercel, отдельно от `vercel.json`.
@@ -29,12 +29,13 @@
 ```sh
 # Выделить профиль бизнес-аккаунта (не использовать старый adso.baz)
 export SUPABASE_HOME=/private/tmp/sushipanda-supabase-business
-supabase login --name sushi-panda-business --no-browser
-supabase projects list
-supabase link --project-ref aeflgdvcljqvtapaxsxs
-supabase db push --linked --dry-run
-supabase db push --linked
-supabase projects api-keys --project-ref aeflgdvcljqvtapaxsxs
+supabase login --name sushi-panda-business --no-browser --output-format text
+supabase projects list --profile sushi-panda-business
+supabase link --project-ref aeflgdvcljqvtapaxsxs --profile sushi-panda-business
+supabase db push --linked --dry-run --profile sushi-panda-business
+supabase db push --linked --profile sushi-panda-business
+supabase config push --project-ref aeflgdvcljqvtapaxsxs --profile sushi-panda-business
+supabase projects api-keys --project-ref aeflgdvcljqvtapaxsxs --profile sushi-panda-business
 
 # Vercel: использовать отдельный профиль, чтобы не переключить другие проекты
 vercel login --global-config /private/tmp/sushi-panda-vercel
@@ -50,14 +51,13 @@ curl -s https://sushipanda.rs/robots.txt
 curl -s https://sushipanda.rs/sitemap.xml
 ```
 
-При повторном входе в Supabase используйте **бизнес-аккаунт** `sushipanda.rs@gmail.com`. Для `supabase db push` нужен пароль Postgres проекта из настроек Supabase; его нельзя класть в Git или handoff. `--profile sushi-panda-business` к `db push` не добавлять: используется `SUPABASE_HOME`. Публичные URL и anon-ключ можно повторно взять через `supabase projects api-keys`; `service_role` хранить только в локальном окружении на время импорта. Новую выгрузку загружать командой `node backend/scripts/import-db.mjs --dry`, затем `SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… node backend/scripts/import-db.mjs`. Скрипт делает upsert по `(collection,id)`; перед повторным импортом сверить изменения в источнике.
+При повторном входе в Supabase используйте **бизнес-аккаунт** `sushipanda.rs@gmail.com`. Обязательно передавайте `--profile sushi-panda-business` командам управления проектом: одного `SUPABASE_HOME` недостаточно, иначе CLI может выбрать прежний аккаунт Asteroid Shiba и вернуть 403. Для `supabase db push` нужен пароль Postgres проекта из настроек Supabase; его нельзя класть в Git или handoff. Публичные URL и anon-ключ можно повторно взять через `supabase projects api-keys`; `service_role` хранить только в локальном окружении на время импорта. Новую выгрузку загружать командой `node backend/scripts/import-db.mjs --dry`, затем `SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… node backend/scripts/import-db.mjs`. Скрипт делает upsert по `(collection,id)`; перед повторным импортом сверить изменения в источнике.
 
 Git push использует аккаунт `crptxprt` из macOS Keychain. Во время выкладки сохранённые токены `gh` были недействительны, а активным значился другой аккаунт; перед новыми PR нужно выполнить `gh auth login -h github.com` под `crptxprt` либо явно использовать уже действующие учётные данные Git. Временные каталоги `/private/tmp/...` и их сессии могут исчезнуть после перезагрузки. Пароли и токены в этой документации не хранятся.
 
-## Что осталось для запуска
+## Что осталось проверить
 
-1. Владелец создаёт пользователя приложения `sushipanda.rs@gmail.com` в Supabase **Authentication → Users** и сам задаёт пароль. Затем после его явного согласия добавить полученный `auth.users.id` в `public.admins`. Автоматическая проверка отклонила создание администратора со случайным неизвестным владельцу паролем и немедленной выдачей доступа к зарплатам, расходам, техкартам и продажам. Не обходить этот отказ.
-2. После настройки пользователя проверить вход на `/admin`, чтение закрытых коллекций, правку цены и загрузку фото. Публичные страницы и RLS уже проверены.
+Вход владельца и чтение главной страницы админки проверены. Перед реальной работой с меню отдельно проверить сохранение новой цены и загрузку фото через админку.
 
 Форма заявки на кейтеринг по решению владельца **не добавляется**: на странице остаются телефон и WhatsApp. Не публиковать `db-export/`, техкарты, зарплаты, расходы, служебный ключ, локальные `.env` и тестовые HTML-файлы.
 
