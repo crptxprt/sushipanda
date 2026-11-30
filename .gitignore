@@ -21,3 +21,8 @@ dist-ssr
 *.sln
 *.sw?
 .env
+.env.*
+db-export/
+site/ta.html
+site/shim-test.html
+dist-unified/
