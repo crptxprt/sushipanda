@@ -1,0 +1,34 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "node scripts/build-unified.mjs",
+  "outputDirectory": "dist-unified",
+  "redirects": [
+    { "source": "/:path*", "has": [{ "type": "host", "value": "catering.sushipanda.rs" }], "destination": "https://sushipanda.rs/ketering", "permanent": true },
+    { "source": "/sushi-panda", "destination": "/", "permanent": true },
+    { "source": "/ketering-proslave", "destination": "/ketering", "permanent": true },
+    { "source": "/ketering-slave", "destination": "/ketering", "permanent": true },
+    { "source": "/ketering-devojacko-momacko", "destination": "/ketering", "permanent": true },
+    { "source": "/ketering-korporativni", "destination": "/ketering", "permanent": true },
+    { "source": "/sushi-chef", "destination": "/ketering", "permanent": true },
+    { "source": "/galerija", "destination": "/ketering", "permanent": true },
+    { "source": "/o-nama", "destination": "/", "permanent": true },
+    { "source": "/kontakt", "destination": "/ketering#ketering-upit", "permanent": true },
+    { "source": "/sto/:city", "destination": "/meni?grad=:city", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/meni", "destination": "/meni.html" },
+    { "source": "/ketering", "destination": "/ketering.html" },
+    { "source": "/admin", "destination": "/admin.html" }
+  ],
+  "headers": [
+    { "source": "/(cut|menu|fonts|img)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000, stale-while-revalidate=86400" }] },
+    { "source": "/", "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }] },
+    { "source": "/admin", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Cache-Control", "value": "no-store" }] },
+    { "source": "/config.js", "headers": [{ "key": "Cache-Control", "value": "no-store" }] },
+    { "source": "/(.*)", "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+      { "key": "X-Frame-Options", "value": "SAMEORIGIN" }
+    ] }
+  ]
+}
