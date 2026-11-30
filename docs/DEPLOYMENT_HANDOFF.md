@@ -6,10 +6,10 @@
 
 | Сервис | Проверенная привязка |
 | --- | --- |
-| GitHub | `crptxprt/sushipanda`, production-ветка `codex/sushipanda-pr-view`; PR [#1](https://github.com/crptxprt/sushipanda/pull/1) и [#2](https://github.com/crptxprt/sushipanda/pull/2) слиты |
+| GitHub | `crptxprt/sushipanda`, production-ветка `codex/sushipanda-pr-view` |
 | Vercel | аккаунт `sushipandars-2903`, команда `sushi-panda`, основной проект `sushipanda`, старый отдельный проект `sushipanda-catering` |
 | Supabase | аккаунт `sushipanda.rs@gmail.com`, организация `Sushi Panda` (`zskyesymuytcwofqqkrw`), проект `sushipanda` (`aeflgdvcljqvtapaxsxs`), регион `eu-central-1` (Frankfurt) |
-| Домен | `sushipanda.rs`, `www.sushipanda.rs` и `catering.sushipanda.rs` привязаны к основному проекту Vercel; DNS у Cloudflare. Поддомен кейтеринга перенаправляет на `/ketering`. |
+| Домен | `sushipanda.rs`, `www.sushipanda.rs` и `catering.sushipanda.rs` привязаны к основному проекту Vercel; DNS у Cloudflare. `www` перенаправляет на основной домен с кодом 301 через настройку Project → Domains; поддомен кейтеринга перенаправляет на `/ketering`. |
 
 Более ранний CLI-профиль Supabase был авторизован как `adso.baz@gmail.com` через GitHub `crptxprt`; в нём только организация `Asteroid Shiba`. Он **не используется** для Sushi Panda. Почта `sushipanda.rs@gmail.com` теперь отдельно зарегистрирована в Supabase и является владельцем новой организации.
 
@@ -22,6 +22,7 @@
 5. Supabase Auth настроен на `https://sushipanda.rs/admin`; публичная регистрация отключена. MFA TOTP и подтверждение почты сохранены включёнными. Повторный `supabase config push` показал, что Auth и Storage совпадают с `supabase/config.toml`.
 6. PR #1 слит 30 ноября 2026 в production-ветку (`2899f1a`), PR #2 исправил редирект корня поддомена (`e4305d6`). Vercel Production имеет статус `Ready` и собирает `dist-unified` из `vercel.json`.
 7. Живой `https://sushipanda.rs/`, `/meni`, QR-варианты `?grad=kg|kv|ja`, `/ketering`, `/admin` и `/config.js` отвечают 200. В `config.js` указан нужный проект Supabase, секретного ключа нет. `https://catering.sushipanda.rs/` и старые маршруты кейтеринга отвечают 308 на `https://sushipanda.rs/ketering`. Vercel подтвердил DNS поддомена как `configured_correctly`; менять Cloudflare не потребовалось.
+8. Для аудита добавлены отдельные статические OG-картинки 1200×630 в `site/`, `robots.txt` и sitemap на три публичные страницы. Главная откладывает крупное фото кейтеринга до прокрутки, а картинки меню и кейтеринга получают `src` только при открытии разделов. На мобильной ширине 390 px зазор под словом PANDA измерен как 16 px. Настройка `www` сохранена на уровне домена Vercel, отдельно от `vercel.json`.
 
 ## Как повторить работу через CLI
 
@@ -41,6 +42,12 @@ vercel projects ls --scope sushi-panda --global-config /private/tmp/sushi-panda-
 vercel env ls --scope sushi-panda --global-config /private/tmp/sushi-panda-vercel
 vercel ls sushipanda --scope sushi-panda --global-config /private/tmp/sushi-panda-vercel
 vercel domains verify catering.sushipanda.rs --scope sushi-panda --global-config /private/tmp/sushi-panda-vercel
+
+# Проверки публичных адресов после выкладки
+curl -s https://sushipanda.rs/meni | grep 'og:image'
+curl -sSI https://www.sushipanda.rs/ | head -n 8
+curl -s https://sushipanda.rs/robots.txt
+curl -s https://sushipanda.rs/sitemap.xml
 ```
 
 При повторном входе в Supabase используйте **бизнес-аккаунт** `sushipanda.rs@gmail.com`. Для `supabase db push` нужен пароль Postgres проекта из настроек Supabase; его нельзя класть в Git или handoff. `--profile sushi-panda-business` к `db push` не добавлять: используется `SUPABASE_HOME`. Публичные URL и anon-ключ можно повторно взять через `supabase projects api-keys`; `service_role` хранить только в локальном окружении на время импорта. Новую выгрузку загружать командой `node backend/scripts/import-db.mjs --dry`, затем `SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… node backend/scripts/import-db.mjs`. Скрипт делает upsert по `(collection,id)`; перед повторным импортом сверить изменения в источнике.
