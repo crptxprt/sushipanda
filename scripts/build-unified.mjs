@@ -3,11 +3,16 @@ import { resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
 const out = resolve(root, 'dist-unified');
-const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
-const anonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '';
+let url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
+let anonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '';
 
-if (process.env.VERCEL && (!url || !anonKey)) {
-  throw new Error('Set SUPABASE_URL and SUPABASE_ANON_KEY in Vercel before deploying');
+if (process.env.VERCEL && process.env.VERCEL_ENV !== 'preview' && (!url || !anonKey)) {
+  throw new Error('Set SUPABASE_URL and SUPABASE_ANON_KEY in Vercel before production deployment');
+}
+if (process.env.VERCEL_ENV === 'preview' && (!url || !anonKey)) {
+  console.warn('Preview uses the public menu snapshot; Supabase admin is unavailable until its environment is configured');
+  url = '';
+  anonKey = '';
 }
 if (url && !/^https:\/\/[^/]+\/?$/.test(url)) {
   throw new Error('SUPABASE_URL must be an HTTPS origin');

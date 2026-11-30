@@ -15,7 +15,7 @@ Legacy `/#sush1adm` still opens the admin login. `catering.sushipanda.rs` should
 
 ## Build and data
 
-Set `SUPABASE_URL` and `SUPABASE_ANON_KEY` in the Vercel project. The build writes these public client values into `config.js`; it rejects a Supabase secret key and refuses a Vercel build without the two variables. Run `node scripts/build-unified.mjs` locally. Vercel serves `dist-unified`, which is ignored by Git.
+Set `SUPABASE_URL` and `SUPABASE_ANON_KEY` in the Vercel project. The build writes these public client values into `config.js` and rejects a Supabase secret key. Preview can run from the public menu snapshot while those variables are being configured; a production build refuses to proceed without both. Run `node scripts/build-unified.mjs` locally. Vercel serves `dist-unified`, which is ignored by Git.
 
 `site/menu.json` is a public fallback snapshot of 129 menu items, 23 categories and public site settings. Refresh it from a current private export with `node scripts/update-public-menu.mjs` before import. The private `db-export/` directory contains salaries, costs and recipes; it is ignored by Git and must never be included in a deployment. `site/shim-test.html` is also private test output and ignored.
 
