@@ -3,6 +3,7 @@
   "buildCommand": "node scripts/build-unified.mjs",
   "outputDirectory": "dist-unified",
   "redirects": [
+    { "source": "/", "has": [{ "type": "host", "value": "catering.sushipanda.rs" }], "destination": "https://sushipanda.rs/ketering", "permanent": true },
     { "source": "/:path*", "has": [{ "type": "host", "value": "catering.sushipanda.rs" }], "destination": "https://sushipanda.rs/ketering", "permanent": true },
     { "source": "/sushi-panda", "destination": "/", "permanent": true },
     { "source": "/ketering-proslave", "destination": "/ketering", "permanent": true },
