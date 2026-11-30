@@ -8,7 +8,13 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Sushi Panda — sushi restoran i dostava">
 <meta property="og:description" content="Sveži sushi, restoran, dostava i ketering u centralnoj Srbiji.">
-<meta property="og:image" content="https://sushipanda.rs/og-sushipanda-hero.png">
+<meta property="og:image" content="https://sushipanda.rs/og-home-2026.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sushi Panda sushi restoran i dostava">
+<meta property="og:url" content="https://sushipanda.rs/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sushipanda.rs/og-home-2026.jpg">
 <link rel="canonical" href="https://sushipanda.rs/">
 <link rel="icon" href="/favicon-panda.png">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -101,7 +107,7 @@ h1,h2,h3{overflow-wrap:break-word}
 .hero .stamp{position:absolute;z-index:3;left:var(--gut);top:120px;width:104px;height:104px;border-radius:50%;border:2px solid var(--cream);display:grid;place-items:center;text-align:center;font:800 13px/1.05 var(--f-d);letter-spacing:.08em;text-transform:uppercase;animation:spin 18s linear infinite}
 .hero .stamp b{font-size:30px;display:block}
 @keyframes spin{to{transform:rotate(360deg)}}
-@media (max-width:700px){.hero .stage{height:640px}.hero .w1{top:8%}.hero .w2{bottom:22%}.hero .hdish{width:104vw;margin-top:-40px}.hero .meta{bottom:16px}.hero .stamp{width:84px;height:84px;top:96px}.hero .stamp b{font-size:24px}.hero .vjp,.hero .stamp{display:none}}
+@media (max-width:700px){.hero .stage{height:640px}.hero .w1{top:8%}.hero .w2{bottom:calc(22% + 22px)}.hero .hdish{width:104vw;margin-top:-40px}.hero .meta{bottom:16px}.hero .stamp{width:84px;height:84px;top:96px}.hero .vjp,.hero .stamp{display:none}}
 /* marquee */
 .marq{background:var(--ink);color:var(--cream);overflow:hidden;white-space:nowrap;border-block:1px solid var(--ink-3)}
 .marq div{display:inline-flex;gap:38px;padding:16px 0;animation:mq 28s linear infinite;font:900 30px/1 var(--f-d);text-transform:uppercase;letter-spacing:.03em}
@@ -724,13 +730,13 @@ main.view,footer{overflow-x:hidden}
         <p style="max-width:44ch;font-size:17px" data-i="ctaP"></p>
         <div style="margin-top:22px"><a class="btn b-ink" href="#ketering" data-i="ctaB"></a></div>
       </div>
-      <img src="cut/k-board.webp" alt="Sushi ketering tabla" loading="lazy" style="aspect-ratio:auto;object-fit:contain;border-radius:0;filter:drop-shadow(0 30px 30px rgba(80,18,6,.45));transform:scale(1.12)">
+      <img data-defer-src="cut/k-board.webp" alt="Sushi ketering tabla" loading="lazy" style="aspect-ratio:1600/1028;object-fit:contain;border-radius:0;filter:drop-shadow(0 30px 30px rgba(80,18,6,.45));transform:scale(1.12)">
     </div>
   </section>
 </main>
 
 <main class="view" id="v-meni">
-  <section class="m-hero"><div class="wrap"><h1 data-i="nMenu"></h1></div><img src="cut/menu-hero.webp?v=3" alt=""></section>
+  <section class="m-hero"><div class="wrap"><h1 data-i="nMenu"></h1></div><img data-view-src="cut/menu-hero.webp?v=3" alt=""></section>
   <div class="qr-bar" id="qrBar"></div><div class="m-tools"><div class="wrap"><div class="cats" id="catBar"></div><input class="search" id="q" type="search" data-ph="search" aria-label="Pretraga"></div></div>
   <div class="wrap" id="menuBody" style="padding-bottom:90px"></div>
 </main>
@@ -740,7 +746,7 @@ main.view,footer{overflow-x:hidden}
     <div class="stage">
       <div class="kw" aria-hidden="true">KETERING</div>
 
-      <div class="plat"><img src="cut/k-board.webp" alt="Sushi ketering tabla"></div>
+      <div class="plat"><img data-view-src="cut/k-board.webp" alt="Sushi ketering tabla"></div>
       <div class="meta">
         <p data-i="kP"></p>
         <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn b-ember" href="#ketering-upit" data-i="kAsk"></a><a class="btn b-line" href="#ketering-paketi" data-i="kPk"></a></div>
@@ -1340,6 +1346,16 @@ async function uploadImg(file,field='img',keepAlpha=false){
 function shrink(file,keepAlpha){return new Promise((res)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>res(b||file),'image/webp',keepAlpha?.9:.82);URL.revokeObjectURL(u)};im.onerror=()=>res(file);im.src=u})}
 
 /* ---------- routing / render ---------- */
+function activateViewImages(){
+  $$('#v-'+S.view+' img[data-view-src]').forEach(im=>{im.src=im.dataset.viewSrc;im.removeAttribute('data-view-src')});
+}
+function watchHomeBoard(){
+  const im=$('#v-home .cband img[data-defer-src]');if(!im)return;
+  const load=()=>{im.src=im.dataset.deferSrc;im.removeAttribute('data-defer-src')};
+  if(!('IntersectionObserver' in window)){load();return}
+  const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){load();observer.disconnect()}},{rootMargin:'200px'});
+  observer.observe(im);
+}
 function route(){
   const path=location.pathname.replace(/\/+$/,'')||'/';
   const meta={
@@ -1354,6 +1370,12 @@ function route(){
     document.querySelector('meta[property="og:title"]').content=meta[path][0];
     document.querySelector('meta[property="og:description"]').content=meta[path][1];
     document.querySelector('link[rel="canonical"]').href='https://sushipanda.rs'+path;
+    const image=path==='/meni'?'og-meni-2026.jpg':path==='/ketering'?'og-ketering-2026.jpg':'og-home-2026.jpg';
+    const imageUrl='https://sushipanda.rs/'+image;
+    document.querySelector('meta[property="og:image"]').content=imageUrl;
+    document.querySelector('meta[property="og:image:alt"]').content=path==='/meni'?'Sushi Panda meni i cene':path==='/ketering'?'Sushi Panda ketering za proslave i događaje':'Sushi Panda sushi restoran i dostava';
+    document.querySelector('meta[property="og:url"]').content='https://sushipanda.rs'+path;
+    document.querySelector('meta[name="twitter:image"]').content=imageUrl;
     let robots=document.querySelector('meta[name="robots"]');
     if(path==='/admin'){
       if(!robots){robots=document.createElement('meta');robots.name='robots';document.head.append(robots)}
@@ -1367,6 +1389,7 @@ function route(){
   $('.brand').setAttribute('href',S.qr?'#sto'+(S.qrCity?'-'+S.qrCity:''):'#home');
   document.body.classList.toggle('v-ketering',S.view==='ketering');
   $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+S.view));
+  activateViewImages();
   $$('nav.main a[data-v]').forEach(a=>{if(a.dataset.v===S.view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   $('#nav').classList.remove('open');
   render();
@@ -1543,6 +1566,7 @@ function stopInquiries(){if(inqUnsub)inqUnsub();inqUnsub=null}
 /* ---------- data ---------- */
 (async()=>{
   try{const r=await fetch('menu.json');const j=await r.json();S.cats=j.cats;S.items=j.items;S.site=j.site}catch(e){}
+  watchHomeBoard();
   route();
   try{const v=$('#heroVid');if(!matchMedia('(max-width:700px)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches){v.src='img/hero.mp4';v.play().catch(()=>{})}}catch(e){}
   const db=window.claude?await claude.use('db'):null;
