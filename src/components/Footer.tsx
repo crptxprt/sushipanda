@@ -1,6 +1,6 @@
+
 import { Instagram, MapPin, Phone } from 'lucide-react';
 import { navigate } from '../lib/router';
-import { cateringUrl } from '../lib/site';
 import pandaHeroLogo from '../assets/panda-sushi-hero-logo.png';
 import pandaHeroWordmark from '../assets/panda-sushi-hero-wordmark.png';
 import BrandMark from './BrandMark';
@@ -179,7 +179,7 @@ export default function Footer({ variant = 'default' }: { variant?: FooterVarian
             <p className="text-[13px] font-medium uppercase tracking-[0.16em] text-black/42">Catering</p>
             <div className="mt-4 max-w-[17rem] lg:mt-5 lg:max-w-[17rem] mx-auto lg:mx-0">
               <a
-                href={cateringUrl('/ketering-proslave')}
+                href="https://catering.sushipanda.rs/ketering-proslave"
                 className="group text-left"
               >
                 <span className="block text-[20px] font-semibold leading-[1.35] text-[#111111] transition-colors group-hover:text-[#ff4a22]">
