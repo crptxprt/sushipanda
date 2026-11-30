@@ -650,6 +650,55 @@ main.view,footer{overflow-x:hidden}
 @media (hover:none){.dish:hover,.tile:hover,.fmt:hover{transform:none}}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* ---- admin: icons ---- */
+.a-side nav button i,.a-set i,.a-out i,.a-back i{display:inline-grid;place-items:center;width:20px;height:20px;opacity:.85;flex:none}
+.a-side nav button i svg,.a-set i svg,.a-out i svg,.a-back i svg{width:18px;height:18px;display:block}
+.a-side nav button[aria-pressed=true] i{opacity:1}
+.a-set,.a-out{display:flex;align-items:center;gap:10px}.a-out{justify-content:center}
+.a-back{display:inline-flex;align-items:center;gap:6px}.a-back i{width:16px;height:16px}
+.a-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ibtn{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;border:1.5px solid var(--cream-2);background:var(--paper);color:var(--tx-2);cursor:pointer}
+.ibtn:hover{border-color:var(--ember);color:var(--ember-2);background:#fde3dc}
+.ibtn svg{width:18px;height:18px}
+.del-row .confirm{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fde3dc;border-radius:12px;padding:12px 14px}
+.btn.danger{color:var(--ember-2);border-color:var(--ember-2)}
+tr.row-new td{background:#fff4e6!important}
+
+/* ---- dashboard: break-even + calculator ---- */
+.be-grid{display:grid;grid-template-columns:1.1fr 1.4fr;gap:12px;margin-bottom:8px}
+.be-main{background:var(--ink);color:var(--cream);border-radius:var(--r);padding:22px 24px;display:flex;flex-direction:column;gap:6px;justify-content:center}
+.be-main .lbl{color:var(--ember-3)}.be-main b{font:900 clamp(44px,5vw,68px)/1 var(--f-d);letter-spacing:.01em}.be-main small{color:var(--tx-i2);font-size:13px;line-height:1.45}
+.be-side{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.calc-box{background:var(--paper);border-radius:var(--r);padding:18px 20px;display:grid;gap:12px;margin-bottom:8px}
+.calc-box .fld{max-width:360px}.calc-box input{font:800 24px var(--f-b)}
+.calc-chips{display:flex;flex-wrap:wrap;gap:6px}.calc-chips .chip{padding:6px 11px;font-size:12px}
+.calc-res{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:12px}
+.calc-res>div{background:var(--cream);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.calc-res b{font:900 36px/1.05 var(--f-d)}.calc-res b.good{color:var(--ok)}.calc-res b.neg{color:var(--ember-2)}.calc-res small{color:var(--tx-2);font-size:13px;line-height:1.45}
+@media (max-width:1100px){.be-grid{grid-template-columns:1fr}.calc-res{grid-template-columns:1fr 1fr}.calc-res>div:last-child{grid-column:1/-1}}
+@media (max-width:700px){.be-side{grid-template-columns:1fr}.calc-res{grid-template-columns:1fr}.calc-box .fld{max-width:none}}
+/* ---- custom select ---- */
+.cs{position:relative;display:inline-block;min-width:140px;max-width:100%;vertical-align:middle}
+.fld .cs{display:block;width:100%}
+.cs-native{position:absolute!important;inset:0;opacity:0;pointer-events:none;width:100%!important;height:100%!important}
+.cs-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:40px;padding:8px 10px 8px 14px;border:1.5px solid var(--cream-2);border-radius:12px;background:#fff;color:var(--tx);font:600 14px/1.25 var(--f-b);text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.fld .cs-btn{min-height:48px;font-size:15px}
+.cs-btn:hover{border-color:var(--tx-2)}
+.cs-btn:focus-visible,.cs.open .cs-btn{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(233,74,44,.18)}
+.cs-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs-btn i{display:inline-grid;place-items:center;width:20px;height:20px;color:var(--tx-2);transition:transform .2s;flex:none}
+.cs.open .cs-btn i{transform:rotate(180deg)}
+.cs-btn:disabled{opacity:.5;cursor:default}
+.cs-pop{position:fixed;z-index:200;background:var(--paper);border:1px solid var(--cream-2);border-radius:14px;box-shadow:0 18px 40px rgba(21,17,16,.18),0 2px 6px rgba(21,17,16,.08);padding:6px;overflow:auto;overscroll-behavior:contain;animation:csIn .14s ease-out}
+@keyframes csIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.cs-pop.up{animation-name:csUp}@keyframes csUp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.cs-opt{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:10px 12px;border-radius:10px;font:500 14px/1.25 var(--f-b);color:var(--tx);cursor:pointer}
+.cs-opt i{display:inline-grid;place-items:center;width:18px;height:18px;color:var(--ember);flex:none}
+.cs-opt i svg{width:16px;height:16px}
+.cs-opt:hover,.cs-opt.act{background:var(--cream)}
+.cs-opt[aria-selected=true]{font-weight:700}
+.cs-opt:disabled{opacity:.4}
+@media (prefers-reduced-motion:reduce){.cs-pop{animation:none}.cs-btn i{transition:none}}
 </style>
 </head>
 <body>
@@ -956,12 +1005,14 @@ const usedIn=id=>Object.entries(S.recs).filter(([k,r])=>(r.rows||[]).some(x=>x.r
 const PK_DEF={small:{price:13.5,vat:20},medium:{price:18.5,vat:20},large:{price:25,vat:20}};
 function pkGross(k){const p=S.pack||{},it=(p.items||{})[k]||PK_DEF[k];if(!it)return 0;return (+it.price||0)*(cfg().inputVat?1:1+((it.vat??20)/100))}
 function pkCalc(c){if(!c)return +cfg().packaging||0;if(c.parts)return Object.entries(c.parts).reduce((a,[k,q])=>a+pkGross(k)*(+q||0),0)/Math.max(1,+c.per||1)+(+c.extra||0);return (c.box?pkGross(c.box):0)/Math.max(1,+c.per||1)+(+c.extra||0)}
-function hallFor(rid){const h=(S.pack||{}).hall||{};return h[rid]?pkCalc(h[rid]):(+cfg().hallPack||0)}
+const DRINK_CATS=new Set(['beer','cocktails','coffee-cold-drinks','sake','soft-drinks','teas','wines']);
+function isDrinkRec(rid){const item=S.items[itemOf(rid)];return item?DRINK_CATS.has(item.cat):/^(Pića|Pivo|Vino|Kokteli|Kafa \/ napici)$/.test((S.recs[rid]||{}).category||'')}
+function hallFor(rid){const h=(S.pack||{}).hall||{};return h[rid]?pkCalc(h[rid]):isDrinkRec(rid)?0:(+cfg().hallPack||0)}
 function packFor(cat,rid){const p=S.pack||{};if(rid&&(p.dish||{})[rid])return pkCalc(p.dish[rid]);const c=(p.cats||{})[cat];if(!c){const r=S.recs[rid];if(r&&(r.rows||[]).length&&(r.rows||[]).every(w=>/^bev_/.test(w.ref)))return 0}return pkCalc(c)}
 function itemOf(rid){const r=S.recs[rid];if(r&&r.item&&S.items[r.item])return r.item;if(RMAP[rid]&&S.items[RMAP[rid]])return RMAP[rid];return Object.keys(S.items).find(k=>S.items[k].rid===rid)||null}
 function priceOf(rid){const k=itemOf(rid);return k?+S.items[k].price||0:+(S.recs[rid]||{}).menuPrice||0}
 function prodRatio(){memo={};const v=vr();let p=0,n=0;for(const s of Object.values(S.sales||{}))for(const [k,it] of Object.entries(s.items||{})){const r=S.recs[k];const pr=priceOf(k);if(!r||!pr)continue;p+=dishCost(r)*it.qty;n+=pr/(1+v)*it.qty}return n?p/n:0.31}
-function qtyRatio(){let q=0,rev=0;for(const sl of Object.values(S.sales||{}))for(const [k,it] of Object.entries(sl.items||{})){const pr=priceOf(k),n=+it.qty||0;if(!S.recs[k]||!pr||!n)continue;q+=n;rev+=pr*n}return rev?q/rev:1/700}
+function qtyRatio(){let q=0,rev=0;for(const sl of Object.values(S.sales||{}))for(const [k,it] of Object.entries(sl.items||{})){const pr=priceOf(k),n=+it.qty||0;if(!S.recs[k]||!pr||!n)continue;if(!isDrinkRec(k))q+=n;rev+=pr*n}return rev?q/rev:1/700}
 function pkRatio(){let pk=0,rev=0;for(const sl of Object.values(S.sales||{}))for(const [k,it] of Object.entries(sl.items||{})){const r=S.recs[k],pr=priceOf(k),q=+it.qty||0;if(!r||!pr||!q)continue;pk+=packFor(r.category,k)*q;rev+=pr*q}return rev?pk/rev:0.06}
 function monthCalc(){
   const P=pl(),c=cfg(),v=vr(),rate=+P.rate||117,T=(+P.turnover||0)*rate,net=T/(1+v),vat=T-net,pr=prodRatio();
@@ -1088,13 +1139,32 @@ const ADV={nd:['Нет продаж в отчёте','info'],loss:['В мину�
 const advChip=a=>`<span class="chip c-${ADV[a][1]}">${ADV[a][0]}</span>`;
 const pct=(p,good)=>`<span class="pct ${p>=good?'good':p>=0?'warn':'bad'}">${fmt(p,1)}%</span>`;
 
+/* admin icons: 24px grid, stroke = currentColor */
+const SV=(d)=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const AICO={
+ dash:SV('<rect x="3.5" y="3.5" width="7" height="8" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.8"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.8"/><rect x="3.5" y="14.5" width="7" height="6" rx="1.8"/>'),
+ marza:SV('<path d="M4 19.5h16"/><path d="M6.5 16V11"/><path d="M11 16V7.5"/><path d="M15.5 16v-5.5"/><path d="M5 8.5l5-4 4 3 5.5-4"/><path d="M16.5 3.5h3v3"/>'),
+ month:SV('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17"/><path d="M8 3v4M16 3v4"/><path d="M8 13.5h3M8 17h6"/>'),
+ prod:SV('<path d="M3.5 12c2.4-3.6 5.6-5.4 9.4-5.4 3.1 0 5.7 1.6 7.6 5.4-1.9 3.8-4.5 5.4-7.6 5.4-3.8 0-7-1.8-9.4-5.4z"/><path d="M3.5 12L1.8 9M3.5 12l-1.7 3"/><circle cx="16" cy="11" r=".9" fill="currentColor" stroke="none"/>'),
+ pack:SV('<path d="M12 3l8 4.3v9.4L12 21l-8-4.3V7.3z"/><path d="M4 7.3l8 4.4 8-4.4"/><path d="M12 11.7V21"/><path d="M8 5.2l8 4.3"/>'),
+ costs:SV('<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H19v4"/><path d="M4 7.5v10A2.5 2.5 0 0 0 6.5 20H20V9H6.5A2.5 2.5 0 0 1 4 7.5z"/><circle cx="16" cy="14.5" r="1.2" fill="currentColor" stroke="none"/>'),
+ items:SV('<path d="M7 3v8M5 3v4.5a2 2 0 0 0 4 0V3"/><path d="M7 11v10"/><path d="M17 21V3c-2.2 1.2-3.5 3.6-3.5 7v3.5H17"/>'),
+ qr:SV('<rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.2"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 20.5h1.5M20.5 14v1.5"/>'),
+ site:SV('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>'),
+ calc:SV('<path d="M4 6.5h9M17 6.5h3M4 12h3M11 12h9M4 17.5h11M19 17.5h1"/><circle cx="15" cy="6.5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17.5" r="2"/>'),
+ out:SV('<path d="M14.5 4.5H18a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-3.5"/><path d="M10 16.5L5.5 12 10 7.5"/><path d="M5.5 12H15"/>'),
+ back:SV('<path d="M15 5l-7 7 7 7"/>'),
+ trash:SV('<path d="M4.5 7h15"/><path d="M9.5 7V4.8c0-.7.6-1.3 1.3-1.3h2.4c.7 0 1.3.6 1.3 1.3V7"/><path d="M6.5 7l.9 12.2c.1 1 .9 1.8 1.9 1.8h5.4c1 0 1.8-.8 1.9-1.8L17.5 7"/><path d="M10.3 11v6M13.7 11v6"/>'),
+ chev:SV('<path d="M7 10l5 5 5-5"/>'),
+ check:SV('<path d="M5 12.5l4.5 4.5L19 7.5"/>')
+};
 const NAV=[['g','Деньги'],['dash','Главное','◎'],['marza','Маржа блюд','¥'],['month','Итог месяца','∑'],['g','Себестоимость'],['prod','Продукты','◇'],['pack','Упаковка','▢'],['costs','Расходы','≡'],['g','Сайт'],['items','Меню и фото','▦'],['qr','QR-меню','▣'],['site','Контакты и города','⚙'],['calc','Настройки','%','m']];
 function renderAdmin(){
   const r=$('#admRoot');
   if(!logged()){r.innerHTML=`<div class="login"><div class="lg-card"><img src="img/logo-symbol.webp" alt="" class="lg-logo"><h1>Вход в админку</h1><p class="muted">Sushi Panda · управление меню, ценами и маржой</p>
     <form id="lgForm" class="lg-form" novalidate><div class="fld"><label for="lg-u">Логин (email)</label><input id="lg-u" type="email" autocomplete="username" required></div><div class="fld"><label for="lg-p">Пароль</label><input id="lg-p" type="password" autocomplete="current-password" required></div>
     <button class="btn b-ember" type="submit" style="justify-content:center">Войти</button><div id="lgMsg" aria-live="polite"></div></form><a href="#home" class="muted small" style="text-align:center">← На сайт</a></div></div>`;setTimeout(()=>{const u=$('#lg-u');u&&u.focus()},50);return}
-  const nav=`<aside class="a-side"><a class="a-brand" href="#home"><img src="img/logo-symbol.webp" alt=""><span>PANDA<b>ADMIN</b></span></a><nav>${NAV.map(([k,l,i])=>k==='g'?`<span class="a-grp">${l}</span>`:`<button class="${NAV.find(n=>n[0]===k&&n[3])?'a-mob':''}" data-adm="${k}" aria-pressed="${S.adm===k||(k==='items'&&S.adm==='cats')}"><i>${i}</i>${l}</button>`).join('')}</nav><div class="a-foot"><button class="a-set" data-adm="calc" aria-pressed="${S.adm==='calc'}">⚙ Настройки расчёта</button><button class="a-out" id="lgOut">Выйти</button></div></aside>`;
+  const nav=`<aside class="a-side"><a class="a-brand" href="#home"><img src="img/logo-symbol.webp" alt=""><span>PANDA<b>ADMIN</b></span></a><nav>${NAV.map(([k,l,i])=>k==='g'?`<span class="a-grp">${l}</span>`:`<button class="${NAV.find(n=>n[0]===k&&n[3])?'a-mob':''}" data-adm="${k}" aria-pressed="${S.adm===k||(k==='items'&&S.adm==='cats')}"><i>${AICO[k]||''}</i>${l}</button>`).join('')}</nav><div class="a-foot"><button class="a-set" data-adm="calc" aria-pressed="${S.adm==='calc'}"><i>${AICO.calc}</i>Настройки расчёта</button><button class="a-out" id="lgOut"><i>${AICO.out}</i>Выйти</button></div></aside>`;
   let body='';
   if(!S.canEdit)body=`<div class="notice err">Для работы нужен доступ редактора к этой странице (как у владельца). Сейчас данные не загружаются и не сохраняются.</div>`;
   else if(!S.fcLoaded&&['dash','marza','prod','costs','month','calc'].includes(S.adm))body=`<p class="empty">Загружаю техкарты и цены…</p>`;
@@ -1103,6 +1173,17 @@ function renderAdmin(){
 }
 function aHead(t1,sub,extra=''){return `<div class="a-head"><div><h1>${t1}</h1>${sub?`<p class="muted">${sub}</p>`:''}</div>${extra}</div>`}
 function kpi(l,v,h='',cls=''){return `<div class="kp ${cls}"><span>${l}</span><b>${v}</b>${h?`<small>${h}</small>`:''}</div>`}
+// Month economics at an arbitrary turnover (EUR, incl. VAT). Delivery/dessert shares scale with the plan's proportions.
+function monthAt(t){const P0=pl(),k=(+P0.turnover||0)>0?t/(+P0.turnover):1,keep=S.plan;
+  S.plan={...P0,turnover:t,woltTurn:(+P0.woltTurn||0)*k,glovoTurn:(+P0.glovoTurn||0)*k,dessertBuy:(+P0.dessertBuy||0)*k,dessertSales:(+P0.dessertSales||0)*k};
+  try{return monthCalc()}finally{S.plan=keep}}
+function beInfo(){const M=monthAt(+pl().turnover||40000),v=vr(),rate=M.rate,varShare=M.net?(M.prod+M.dB+M.wFee+M.gFee+M.pack)/M.net:0,cm=(1-varShare)/(1+v);
+  const fixed=M.costs/rate,home=M.home/rate;return {cm,fixed,home,be:cm>0?fixed/cm:0,beHome:cm>0?(fixed+home)/cm:0,rate}}
+function calcGet(B){let v=null;try{v=+localStorage.getItem('sp_calcT')}catch(e){}return v>0?v:Math.round((+pl().turnover||B.be)/500)*500}
+function calcOut(t){t=+t||0;const M=monthAt(t),r=M.rate,net=M.left/r,after=M.after/r,pc=t?net/t*100:0;const cls=net<0?'neg':'good';
+  return `<div class="calc-res"><div><span class="lbl">Чистая прибыль ≈</span><b class="${cls}">${net<0?'−':''}${fmt(Math.abs(net))} €</b><small>${fmt(pc,1)}% оборота · ≈ ${fmt(Math.abs(net)*r)} RSD</small></div>
+  <div><span class="lbl">После выплат по дому ≈</span><b class="${after<0?'neg':''}">${after<0?'−':''}${fmt(Math.abs(after))} €</b><small>выплаты ${fmt(M.home/r)} €/мес</small></div>
+  <div><span class="lbl">Куда уходит оборот</span><small>НДС ${fmt(M.vat/r)} € · продукты ${fmt((M.prod+M.dB)/r)} € · комиссии ${fmt((M.wFee+M.gFee)/r)} € · упаковка ${fmt(M.pack/r)} € · постоянные ${fmt(M.costs/r)} €</small></div></div>`}
 function aDash(){
   const _ch=F.ch;F.ch='hall';const _rows=dishRows();F.ch=_ch;
   const M=monthCalc(),rows=_rows,e=x=>fmt(x/M.rate)+' €',loss=rows.filter(x=>x.adv==='loss'),raise=rows.filter(x=>x.adv==='raise'||x.adv==='rework'),est=Object.values(S.ings).filter(i=>i.status!=='real').length;
@@ -1113,10 +1194,18 @@ function aDash(){
     [raise.length,'Блюда ниже цели '+cfg().targetNet+'% чистыми','Есть готовая «цена для цели» — поставить одной кнопкой.','marza','raise','warn'],
     [est,'Продукты с примерной ценой','Вписать цену из счёта — маржа станет точной.','prod','est','warn'],
     [noTkN,'Блюда меню без техкарты','Для них маржу не посчитать — нужна техкарта.','marza','notk','info']].filter(x=>x[0]>0);
-  return aHead('Главное','Что требует внимания сейчас и главные цифры месяца.')+
+  return aHead('Главное','Что требует внимания сейчас, точка безубыточности и калькулятор прибыли.')+
   (todo.length?`<div class="todo">${todo.map(([n,t1,t2,adm,f,c])=>`<button class="td td-${c}" data-adm="${adm}" ${f==='est'?'data-est="1"':f==='notk'?'data-notk="1" data-af="all"':`data-af="${f}"`}><b>${n}</b><span><strong>${t1}</strong><small>${t2}</small></span><em>→</em></button>`).join('')}</div>`:`<div class="notice">Всё в порядке: блюд в минус нет, цены точные.</div>`)+
-  `<h2 class="a-h2">Месяц в цифрах</h2><div class="kps">${kpi('Остаётся чистыми',e(M.netM),fmt(M.netM/M.T*100,1)+'% оборота, после всех расходов',M.netM<0?'bad':'good')}${kpi('Оборот без убытка',e(M.be),'минимум в месяц, чтобы выйти в ноль')}${kpi('Средний фудкост',fmt(avgFc,0)+'%','норма 28–35%',avgFc>35?'warn':'good')}${kpi('Расходы в месяц',e(M.costs),'зарплаты, аренда, коммуналка…')}</div>
-  <h2 class="a-h2">Меньше всего денег с порции</h2><div class="cards">${worst.map(dishCardA).join('')}</div>`;
+  (()=>{const B=beInfo(),calcT=calcGet(B);return `<h2 class="a-h2">Сколько нужно продать, чтобы выйти в ноль</h2>
+  <div class="be-grid"><div class="be-main"><span class="lbl">Минимальный оборот в месяц</span><b>${fmt(B.be)} €</b><small>≈ ${fmt(B.be/30)} € в день · с НДС, все каналы · покрывает продукты, комиссии Wolt/Glovo, упаковку, зарплаты, аренду и коммуналку</small></div>
+  <div class="be-side">${kpi('С выплатами по дому',fmt(B.beHome)+' €','≈ '+fmt(B.beHome/30)+' € в день')}${kpi('Постоянные расходы',fmt(B.fixed)+' €','в месяц · зарплаты, аренда… (вкладка «Расходы»)')}${kpi('С каждых 100 € оборота',fmt(B.cm*100,1)+' €','остаётся на постоянные расходы и прибыль')}</div></div>
+  <h2 class="a-h2">Калькулятор: оборот → чистая прибыль</h2>
+  <div class="calc-box"><div class="fld"><label for="calcT">Оборот в месяц, € (с НДС, все каналы)</label><input id="calcT" type="number" min="0" step="500" inputmode="numeric" value="${calcT}"></div>
+  <div class="calc-chips">${[...new Set([Math.ceil(B.be/1000)*1000,30000,40000,50000,60000,70000])].sort((a,b)=>a-b).map(v=>`<button type="button" class="chip c-info" data-calct="${v}">${fmt(v)} €</button>`).join('')}</div>
+  <div id="calcOut">${calcOut(calcT)}</div>
+  <p class="muted small">Примерный расчёт: доля Wolt/Glovo, десертов и фудкост — как в текущих продажах и техкартах, расходы — из вкладки «Расходы». Цифры средние, не бухгалтерия.</p></div>
+  <div class="kps">${kpi('Средний фудкост',fmt(avgFc,0)+'%','норма 28–35%',avgFc>35?'warn':'good')}</div>`})()+
+  `<h2 class="a-h2">Меньше всего денег с порции</h2><div class="cards">${worst.map(dishCardA).join('')}</div>`;
 }
 function dishCardA(x){return `<button class="dc" data-tk="${esc(x.id)}">${x.pic?`<img src="${esc(x.pic)}" alt="" loading="lazy">`:'<span class="noimg">нет фото</span>'}<div><b>${esc(x.name)}</b><span>${fmt(x.price)} RSD · себест. ${fmt(x.prod)}</span><span>${pct(x.realPct,cfg().targetNet)} ${advChip(x.adv)}</span></div></button>`}
 function chanBar(){const cs=F.ch==='hall'?[]:CITIES[F.ch];return `<div class="seg">${[['hall','Зал'],['wolt','Wolt'],['glovo','Glovo']].map(([k,l])=>`<button data-fch="${k}" aria-pressed="${F.ch===k}">${l}</button>`).join('')}</div>${cs.length?`<div class="seg">${[['avg','Среднее'],...cs.map(c=>[c,c])].map(([k,l])=>`<button data-fcity="${k}" aria-pressed="${(F.city||'avg')===k}">${l}</button>`).join('')}</div>`:''}`}
@@ -1184,7 +1273,7 @@ function aPack(){
   ${used.map(c=>{const v=norm(c);return `<tr><td><b>${esc(c)}</b></td><td>${partsRow('cat',c,v)}</td><td class="n"><input type="number" min="1" step="1" class="pin" style="width:64px" data-pkc="${esc(c)}" data-f="per" value="${v.per??1}"></td><td class="n"><b>${fmt(pkCalc(P.cats[c]),1)}</b></td></tr>`}).join('')}
   </tbody></table></div>
   ${dishes.length?`<h3 class="a-h2">Исключения для отдельных блюд</h3><div class="tbl"><table style="min-width:640px"><thead><tr><th>Блюдо</th><th>Что в упаковке</th><th class="n">На порцию, RSD</th></tr></thead><tbody>${dishes.map(([rid,v])=>{const r=S.recs[rid]||{};return `<tr><td><b>${esc(r.menuName||r.name||rid)}</b><div class="muted small">вместо «${esc(r.category||'')}»</div></td><td>${partsRow('dish',rid,v)}</td><td class="n"><b>${fmt(pkCalc(v),1)}</b></td></tr>`}).join('')}</tbody></table></div>`:''}
-  ${Object.keys(P.hall||{}).length?`<h3 class="a-h2">В зале — что подаём к напитку</h3><div class="tbl"><table style="min-width:640px"><thead><tr><th>Напиток</th><th>Что подаём</th><th class="n">На порцию, RSD</th></tr></thead><tbody>${Object.entries(P.hall).map(([rid,v])=>{const r=S.recs[rid]||{};return `<tr><td><b>${esc(r.menuName||r.name||rid)}</b><div class="muted small">только в зале</div></td><td>${partsRow('hall',rid,v)}</td><td class="n"><b>${fmt(pkCalc(v),1)}</b></td></tr>`}).join('')}</tbody></table></div><p class="muted small" style="margin-top:6px">Остальные блюда в зале — салфетка по умолчанию (${fmt(+cfg().hallPack||0,0)} RSD, «Настройки расчёта»).</p>`:''}
+  ${Object.keys(P.hall||{}).length?`<h3 class="a-h2">В зале — что подаём к напитку</h3><div class="tbl"><table style="min-width:640px"><thead><tr><th>Напиток</th><th>Что подаём</th><th class="n">На порцию, RSD</th></tr></thead><tbody>${Object.entries(P.hall).map(([rid,v])=>{const r=S.recs[rid]||{};return `<tr><td><b>${esc(r.menuName||r.name||rid)}</b><div class="muted small">только в зале</div></td><td>${partsRow('hall',rid,v)}</td><td class="n"><b>${fmt(pkCalc(v),1)}</b></td></tr>`}).join('')}</tbody></table></div><p class="muted small" style="margin-top:6px">К блюдам в зале добавляется упаковка по умолчанию (${fmt(+cfg().hallPack||0,0)} RSD); к напиткам — только явно указанные предметы выше, без добавочного 1 RSD.</p>`:''}
   <p class="muted small" style="margin-top:10px">«Порций в коробке» — например, нигири: 4 штуки в одной коробке, поэтому коробка, палочки и соусницы делятся на 4. Для поке нет цены контейнера — впиши её, если пришлёшь.</p>`;
 }
 async function pkSave(part,val){S.pack={...(S.pack||{}),[part]:val};await fcWrite('settings/packaging',{[part]:val});reAdm()}
@@ -1254,7 +1343,7 @@ function aCosts(){
 function aMonth(){
   const M=monthCalc(),P=M.P,e=x=>fmt(x/M.rate)+' €',f=(k,l,h)=>`<div class="fld"><label for="pl-${k}">${l}</label><input id="pl-${k}" type="number" data-plan="${k}" value="${P[k]??''}">${h?`<small class="muted">${h}</small>`:''}</div>`;
   const rows=[['Оборот (с НДС)',M.T,1],['НДС государству',-M.vat],['Продукты (по техкартам)',-M.prod],['Десерты (закупка)',-M.dB],['Комиссия Wolt',-M.wFee],['Комиссия Glovo',-M.gFee],['Упаковка доставки и салфетки (≈ по продажам)',-M.pack],['Расходы ресторанов',-M.costs],['Остаётся в месяц',M.left,1],['Выплаты по дому',-M.home],['После выплат по дому',M.after,1]];
-  return aHead('Итог месяца','Впиши оборот — увидишь, сколько остаётся после всех расходов.')+
+  return aHead('Итог месяца','Раз в месяц впиши фактический оборот (всего, Wolt, Glovo) и десерты — увидишь, сколько осталось после всех расходов. Для точной маржи по блюдам загрузи отчёты продаж Wolt/Glovo за месяц.')+
   `<div class="form" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr))">${f('turnover','Оборот, € / мес','все каналы, с НДС')}${f('woltTurn','из них Wolt, €')}${f('glovoTurn','из них Glovo, €')}${f('dessertBuy','Закупка десертов, €')}${f('dessertSales','Продажи десертов, €')}${f('rate','Курс €, RSD')}</div>
   <div class="kps" style="margin-top:16px">${kpi('Остаётся в месяц',e(M.left),fmt(M.left/M.T*100,1)+'% оборота',M.left<0?'bad':'good')}${kpi('После выплат по дому',e(M.after),'',M.after<0?'bad':'')}${kpi('Безубыточность',e(M.be),'нужный оборот')}${kpi('Фудкост по продажам',fmt(M.pr*100,1)+'%','продукты / выручка без НДС')}</div>
   <div class="tbl" style="margin-top:16px"><table><thead><tr><th>Статья</th><th class="n">RSD</th><th class="n">€</th><th class="n">% оборота</th></tr></thead><tbody>${rows.map(([l,v,b])=>`<tr class="${b?'tot':''}"><td>${l}</td><td class="n ${v<0?'neg':''}">${fmt(v)}</td><td class="n">${e(v)}</td><td class="n muted">${M.T?fmt(v/M.T*100,1):'—'}%</td></tr>`).join('')}</tbody></table></div>`;
@@ -1262,14 +1351,14 @@ function aMonth(){
 function aCalc(){
   const c=cfg(),f=(k,l,v,h)=>`<div class="fld"><label for="cs-${k}">${l}</label><input id="cs-${k}" type="number" step="0.5" data-cset="${k}" value="${v??''}">${h?`<small class="muted">${h}</small>`:''}</div>`,b=(k,l,h)=>`<label class="tgl"><input type="checkbox" class="sw" data-csetb="${k}" ${c[k]?'checked':''}> ${l}${h?` <small class="muted">${h}</small>`:''}</label>`;
   return aHead('Настройки расчёта','Эти цифры влияют на маржу всех блюд и итог месяца.')+
-  `<div class="form" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">${f('targetNet','Минимум: чистыми, % от цены',c.targetNet)}${f('optNet','Оптимально: чистыми, % от цены',c.optNet??15)}${f('vatRate','НДС с продаж, %',c.vatRate)}${f('waste','Отходы, %',c.waste,'добавляется к себестоимости')}${f('packaging','Упаковка по умолчанию, RSD',c.packaging)}${f('hallPack','Салфетки в зале, RSD на порцию',c.hallPack??1,'салфетницы на столах')}${f('glovoMarkup','Наценка Glovo к меню, %',c.glovoMarkup)}
+  `<div class="form" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">${f('targetNet','Минимум: чистыми, % от цены',c.targetNet)}${f('optNet','Оптимально: чистыми, % от цены',c.optNet??15)}${f('vatRate','НДС с продаж, %',c.vatRate)}${f('waste','Отходы, %',c.waste,'добавляется к себестоимости')}${f('packaging','Упаковка по умолчанию, RSD',c.packaging)}${f('hallPack','Салфетка в зале, RSD на порцию блюда',c.hallPack??1,'к напиткам не добавляется')}${f('glovoMarkup','Наценка Glovo к меню, %',c.glovoMarkup)}
   <div class="full" style="display:grid;gap:10px">${b('vatIncluded','Цены меню включают НДС')}${b('inputVat','Вычитать входящий НДС из цен продуктов')}${b('includeHome','Учитывать выплаты по дому в марже блюд')}</div>
   <div class="full"><b class="lbl">Комиссия Wolt, %</b></div>${CITIES.wolt.map(ci=>`<div class="fld"><label for="wc-${ci}">${ci}</label><input id="wc-${ci}" type="number" step="0.5" data-com="wolt|${ci}" value="${c.woltCom[ci]}"></div>`).join('')}
   <div class="full"><b class="lbl">Комиссия Glovo, %</b></div>${CITIES.glovo.map(ci=>`<div class="fld"><label for="gc-${ci}">${ci}</label><input id="gc-${ci}" type="number" step="0.5" data-com="glovo|${ci}" value="${c.glovoCom[ci]}"></div>`).join('')}</div>`;
 }
 function aItems(){
   const q=S.aq.toLowerCase(),list=items().filter(x=>(!S.acat||x.cat===S.acat)&&(!q||(x.name_sr+' '+x.name_en).toLowerCase().includes(q)));
-  return aHead('Меню и фото',`${list.length} из ${Object.keys(S.items).length} позиций. Цена и «в меню» сохраняются сразу.`,`<div class="a-tools"><button class="btn b-line b-sm" data-adm="cats">Категории и порядок</button><button class="btn b-ember b-sm" id="addItem">+ Новая позиция</button></div>`)+
+  return aHead('Меню и фото',`${list.length} из ${Object.keys(S.items).length} позиций. Цена и «в меню» сохраняются сразу.`,`<div class="a-tools">${menuSeg('items')}<button class="btn b-ember b-sm" id="addItem">+ Новая позиция</button></div>`)+
   `<div class="tbar"><input id="aq" type="search" placeholder="Поиск…" value="${esc(S.aq)}" aria-label="Поиск"></div><div class="fchips gchips">${[{id:'',name_sr:'Все'},...cats()].map(c=>`<button type="button" data-acf="${esc(c.id)}" aria-pressed="${(S.acat||'')===c.id}">${esc(c.name_sr)}</button>`).join('')}</div>
   <div class="tbl"><table><thead><tr><th></th><th>Название</th><th>Категория</th><th>Порция</th><th class="n">Цена, RSD</th><th>Техкарта</th><th>В меню</th><th></th></tr></thead><tbody>
   ${list.map(x=>{const rid=Object.keys(S.recs).find(k=>itemOf(k)===x.id);return `<tr><td>${img(x.cut)||img(x.img)?`<img src="${esc(img(x.cut)||img(x.img))}" alt="" class="th-img">`:`<span class="chip c-est">нет фото</span>`}</td><td><b>${esc(x.name_sr)}</b><div class="muted small">${esc(x.name_en||'')}</div></td><td class="muted">${esc((S.cats[x.cat]||{}).name_sr||x.cat)}</td><td class="muted">${esc(x.pieces||'')}</td>
@@ -1277,9 +1366,17 @@ function aItems(){
     <td><input type="checkbox" class="sw" data-avail="${esc(x.id)}" ${x.available!==false?'checked':''} aria-label="В меню"></td><td><button class="btn b-line b-sm" data-edit="${esc(x.id)}">Изменить</button></td></tr>`}).join('')}
   </tbody></table></div>`;
 }
+// Insert-style renumbering: move `id` to place `pos` (1-based) and number the list 1..N; writes only changed docs.
+async function renumber(coll,list,id,pos){const arr=list.filter(x=>x.id!==id);const me=list.find(x=>x.id===id);if(me){pos=Math.max(1,Math.min(arr.length+1,Math.round(pos)||arr.length+1));arr.splice(pos-1,0,me)}
+  const store=coll==='cats'?S.cats:S.items;const jobs=[];arr.forEach((x,i)=>{const n=i+1;if(+store[x.id].sort!==n){store[x.id].sort=n;jobs.push(S.db.collection(coll).doc(x.id).update({sort:n}))}});await Promise.all(jobs);return arr.length}
+const catItems=cid=>items().filter(x=>x.cat===cid);
+const nextItemSort=cid=>catItems(cid).length+1;
+function menuSeg(cur){return `<div class="seg" role="tablist" aria-label="Раздел меню"><button type="button" data-adm="items" aria-pressed="${cur==='items'}">Позиции</button><button type="button" data-adm="cats" aria-pressed="${cur==='cats'}">Категории</button></div>`}
 function aCats(){
-  return aHead('Категории','Порядок, названия и видимость разделов меню.',`<button class="btn b-ember b-sm" id="addCat">+ Категория</button>`)+`<div class="tbl"><table><thead><tr><th>Порядок</th><th>Название (SR)</th><th>Название (EN)</th><th class="n">Позиций</th><th>Видно</th></tr></thead><tbody>
-  ${cats().map(c=>`<tr><td><input type="number" class="pin" data-cs="${esc(c.id)}" value="${c.sort??0}" style="width:70px"></td><td><input class="tin" data-cn="${esc(c.id)}" data-f="name_sr" value="${esc(c.name_sr)}"></td><td><input class="tin" data-cn="${esc(c.id)}" data-f="name_en" value="${esc(c.name_en||'')}"></td><td class="n">${items().filter(x=>x.cat===c.id).length}</td><td><input type="checkbox" class="sw" data-cv="${esc(c.id)}" ${c.visible!==false?'checked':''} aria-label="Видно"></td></tr>`).join('')}</tbody></table></div>`;
+  return aHead('Категории','Порядок, названия и видимость разделов меню. Номер = место в меню: впиши новый — остальные сдвинутся сами.',`<div class="a-tools"><button class="btn b-line b-sm a-back" data-adm="items"><i>${AICO.back}</i>К позициям</button>${menuSeg('cats')}<button class="btn b-ember b-sm" id="addCat">+ Категория</button></div>`)+`<div class="tbl"><table><thead><tr><th>Порядок</th><th>Название (SR)</th><th>Название (EN)</th><th class="n">Позиций</th><th>Видно</th><th></th></tr></thead><tbody>
+  ${cats().map((c,ix)=>{const n=items().filter(x=>x.cat===c.id).length,others=cats().filter(o=>o.id!==c.id);
+    return `<tr${S.catNew===c.id?' class="row-new"':''}><td><input type="number" min="1" inputmode="numeric" class="pin" data-cs="${esc(c.id)}" value="${ix+1}" style="width:70px" aria-label="Место в меню"></td><td><input class="tin" data-cn="${esc(c.id)}" data-f="name_sr" value="${esc(c.name_sr)}" aria-label="Название SR"></td><td><input class="tin" data-cn="${esc(c.id)}" data-f="name_en" value="${esc(c.name_en||'')}" aria-label="Название EN"></td><td class="n">${n}</td><td><input type="checkbox" class="sw" data-cv="${esc(c.id)}" ${c.visible!==false?'checked':''} aria-label="Видно"></td><td><button type="button" class="ibtn" data-catdel="${esc(c.id)}" title="Удалить категорию" aria-label="Удалить категорию ${esc(c.name_sr)}">${AICO.trash}</button></td></tr>
+    ${S.catDel===c.id?`<tr class="sub del-row"><td colspan="6"><div class="confirm">${n?`<span>В категории «${esc(c.name_sr)}» ${n} поз. Куда их перенести?</span><select id="cdelTo">${others.map(o=>`<option value="${esc(o.id)}">${esc(o.name_sr)}</option>`).join('')}</select><button class="btn b-ember b-sm" data-cdelmove="${esc(c.id)}">Перенести и удалить</button><button class="btn b-line b-sm danger" data-cdelall="${esc(c.id)}">Удалить вместе с позициями</button>`:`<span>Удалить пустую категорию «${esc(c.name_sr)}»?</span><button class="btn b-ember b-sm" data-cdelall="${esc(c.id)}">Удалить</button>`}<button class="btn b-line b-sm" data-cdelno="1">Отмена</button></div></td></tr>`:''}`}).join('')}</tbody></table></div>`;
 }
 const QR_DEF='https://sushipanda.rs/meni';
 const qrUrl=c=>{const b=(S.site.qrBase||QR_DEF).trim();return c?b+(b.includes('?')?'&':'?')+'grad='+encodeURIComponent(c):b};
@@ -1311,7 +1408,7 @@ async function fcWrite(path,data,full){if(!S.db){toast('Нет доступа к
 function reAdm(){const y=scrollY;renderAdmin();if(F.open&&!$('#drawer').hidden&&!S.edit)drawTk();scrollTo(0,y)}
 
 function openEditor(id){
-  const isNew=!id,x=isNew?{cat:S.acat||cats()[0]?.id||'',name_sr:'',name_en:'',desc_sr:'',desc_en:'',ing_sr:'',ing_en:'',pieces:'',price:'',badges:[],diet:[],img:'',available:true,sort:(Math.max(0,...items().map(i=>+i.sort||0))+1)}:{...S.items[id]};
+  const isNew=!id,x=isNew?{cat:S.acat||cats()[0]?.id||'',name_sr:'',name_en:'',desc_sr:'',desc_en:'',ing_sr:'',ing_en:'',pieces:'',price:'',badges:[],diet:[],img:'',available:true,sort:0}:{...S.items[id]};if(isNew)x.sort=nextItemSort(x.cat);
   S.edit={id:id||'n'+Date.now().toString(36),isNew,x,confirmDel:false};drawEditor();$('#drawer').hidden=false;
 }
 function drawEditor(){
@@ -1321,7 +1418,7 @@ function drawEditor(){
   <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn b-ink b-sm" for="eFile" style="cursor:pointer">${p?'Заменить фото':'Загрузить фото'}</label><input id="eFile" type="file" accept="image/*" hidden><label class="btn b-ember b-sm" for="eCut" style="cursor:pointer">${img(x.cut)?'Заменить без фона':'Загрузить без фона'}</label><input id="eCut" type="file" accept="image/png,image/webp" hidden>${p?`<button class="btn b-line b-sm" id="eNoImg">Убрать фото</button>`:''}${img(x.cut)?`<button class="btn b-line b-sm" id="eNoCut">Убрать без фона</button>`:''}<span class="muted" id="eUp" style="font-size:13px;align-self:center"></span></div>
   <div class="g2">${f('name_sr','Название (SR)')}${f('name_en','Название (EN)')}</div>
   <div class="g2"><div class="fld"><label for="e-cat">Категория</label><select id="e-cat" data-e="cat">${cats().map(c=>`<option value="${esc(c.id)}" ${x.cat===c.id?'selected':''}>${esc(c.name_sr)}</option>`).join('')}</select></div>${f('price','Цена (RSD)','number')}</div>
-  <div class="g2">${f('pieces','Порция (напр. 8 kom.)')}${f('sort','Порядок','number')}</div>
+  <div class="g2">${f('pieces','Порция (напр. 8 kom.)')}<div class="fld"><label for="e-sort">Место в категории</label><input id="e-sort" data-e="sort" type="number" min="1" inputmode="numeric" value="${esc(x.sort??'')}"><small class="muted">из ${catItems(x.cat).length+(isNew||S.items[S.edit.id]?.cat!==x.cat?1:0)} · остальные сдвинутся сами</small></div></div>
   <div class="fld"><label for="e-desc_sr">Описание (SR)</label><textarea id="e-desc_sr" data-e="desc_sr">${esc(x.desc_sr)}</textarea></div>
   <div class="fld"><label for="e-desc_en">Описание (EN)</label><textarea id="e-desc_en" data-e="desc_en">${esc(x.desc_en)}</textarea></div>
   ${f('ing_sr','Состав (SR)')}${f('ing_en','Состав (EN)')}
@@ -1335,7 +1432,9 @@ function readEditor(){const x=S.edit.x;$$('#drawer [data-e]').forEach(e=>{const 
 async function saveEditor(){
   const x=readEditor();if(!x.name_sr||!(x.price>=0)){toast('Впиши название и цену.');return}
   const data={cat:x.cat,name_sr:x.name_sr,name_en:x.name_en||'',desc_sr:x.desc_sr||'',desc_en:x.desc_en||'',ing_sr:x.ing_sr||'',ing_en:x.ing_en||'',pieces:x.pieces||'',price:+x.price,badges:x.badges||[],allergens:x.allergens||[],diet:x.diet||[],img:x.img||'',cut:x.cut||'',available:x.available!==false,sort:+x.sort||0};
-  try{await S.db.collection('items').doc(S.edit.id).set(data);S.items[S.edit.id]=data;toast(S.edit.isNew?'Позиция добавлена':'Сохранено');closeEditor();render()}catch(e){toast('Не сохранено: '+(e.message||e.code))}
+  try{const prev=S.items[S.edit.id],oldCat=prev&&prev.cat;await S.db.collection('items').doc(S.edit.id).set(data);S.items[S.edit.id]=data;
+    await renumber('items',catItems(data.cat),S.edit.id,data.sort||catItems(data.cat).length);if(oldCat&&oldCat!==data.cat)await renumber('items',catItems(oldCat),'',0);
+    toast(S.edit.isNew?'Позиция добавлена — №'+S.items[S.edit.id].sort+' в категории':'Сохранено');closeEditor();render()}catch(e){toast('Не сохранено: '+(e.message||e.code))}
 }
 function closeEditor(){$('#drawer').hidden=true;S.edit=null}
 async function uploadImg(file,field='img',keepAlpha=false){
@@ -1426,6 +1525,7 @@ document.addEventListener('click',async e=>{
   if(d.type){S.kType=d.type;renderContact()}
   if(d.adm){S.adm=d.adm;F.af=d.af||'all';F.onlyEst=!!d.est;if(d.est)F.pg='';if(d.adm==='marza'&&d.notk)setTimeout(()=>{const h=document.getElementById('noTkH');h&&h.scrollIntoView({behavior:'smooth'})},60);renderAdmin();window.scrollTo(0,0);return}
   if(d.edit){openEditor(d.edit);return}
+  if(d.calct){const i=$('#calcT');if(i){i.value=d.calct;i.dispatchEvent(new Event('input',{bubbles:true}))}return}
   if(b.id==='addItem'){openEditor(null);return}
   if(b.id==='eClose'){closeEditor();return}
   if(b.id==='eSave'){saveEditor();return}
@@ -1435,8 +1535,15 @@ document.addEventListener('click',async e=>{
   if(b.id==='dOrder'){$('#modal').hidden=true}
   if(b.id==='eDel'){readEditor();S.edit.confirmDel=true;drawEditor();return}
   if(b.id==='eDelNo'){S.edit.confirmDel=false;drawEditor();return}
-  if(b.id==='eDelYes'){try{await S.db.collection('items').doc(S.edit.id).delete();delete S.items[S.edit.id];toast('Artikal obrisan');closeEditor();render()}catch(err){toast('Nije obrisano: '+(err.message||err.code))}return}
-  if(b.id==='addCat'){const id='kat-'+Date.now().toString(36);const c={name_sr:'Nova kategorija',name_en:'New category',sort:Math.max(0,...cats().map(c=>+c.sort||0))+1,visible:true};try{await S.db.collection('cats').doc(id).set(c);S.cats[id]=c;renderAdmin();toast('Kategorija dodata')}catch(err){toast('Greška: '+(err.message||err.code))}return}
+  if(b.id==='eDelYes'){try{const oldCat=S.items[S.edit.id]?.cat;await S.db.collection('items').doc(S.edit.id).delete();delete S.items[S.edit.id];if(oldCat)await renumber('items',catItems(oldCat),'',0);toast('Позиция удалена');closeEditor();render()}catch(err){toast('Не удалено: '+(err.message||err.code))}return}
+  if(b.id==='addCat'){const id='kat-'+Date.now().toString(36);try{await renumber('cats',cats(),'',0);const c={name_sr:'Nova kategorija',name_en:'New category',sort:cats().length+1,visible:false};await S.db.collection('cats').doc(id).set(c);S.cats[id]=c;S.catNew=id;renderAdmin();setTimeout(()=>{const inp=document.querySelector(`[data-cn="${id}"][data-f="name_sr"]`);if(inp){inp.scrollIntoView({block:'center'});inp.focus();inp.select()}},80);toast('Категория №'+c.sort+' добавлена — впиши название и включи «Видно»')}catch(err){toast('Ошибка: '+(err.message||err.code))}return}
+  if(d.catdel){S.catDel=S.catDel===d.catdel?null:d.catdel;renderAdmin();return}
+  if(d.cdelno){S.catDel=null;renderAdmin();return}
+  if(d.cdelmove||d.cdelall){const cid=d.cdelmove||d.cdelall,to=d.cdelmove?($('#cdelTo')||{}).value:null,its=catItems(cid);if(d.cdelmove&&!to)return;
+    try{if(to){for(const x of its){const pos=catItems(to).length+1;await S.db.collection('items').doc(x.id).update({cat:to,sort:pos});S.items[x.id].cat=to;S.items[x.id].sort=pos;await renumber('items',catItems(to),x.id,pos)}}
+      else{await Promise.all(its.map(x=>S.db.collection('items').doc(x.id).delete().then(()=>{delete S.items[x.id]})))}
+      await S.db.collection('cats').doc(cid).delete();const nm=(S.cats[cid]||{}).name_sr;delete S.cats[cid];S.catDel=null;await renumber('cats',cats(),'',0);renderAdmin();toast(`Категория «${nm}» удалена`+(to?`, позиции перенесены`:its.length?`, позиции удалены`:''))}
+    catch(err){toast('Не удалено: '+(err.message||err.code))}return}
 });
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')e.currentTarget.hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#modal').hidden=true;if(S.edit)closeEditor();else if(F.open){$('#drawer').hidden=true;F.open=null}}});
@@ -1447,6 +1554,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',async e=>{
   const el=e.target,d=el.dataset;
   if(el.id==='acat'){S.acat=el.value;renderAdmin();return}
+  if(el.id==='e-cat'&&S.edit){const x=readEditor(),orig=S.items[S.edit.id];if(S.edit.isNew||!orig||orig.cat!==x.cat)x.sort=nextItemSort(x.cat);else x.sort=orig.sort;drawEditor();return}
   if(el.id==='eFile'){uploadImg(el.files[0]);return}
   if(el.id==='eCut'){uploadImg(el.files[0],'cut',true);return}
   if(!S.db)return;
@@ -1454,8 +1562,8 @@ document.addEventListener('change',async e=>{
     if(d.avail){await S.db.collection('items').doc(d.avail).update({available:el.checked});S.items[d.avail].available=el.checked;toast(el.checked?'Vraćeno u meni':'Sklonjeno iz menija');return}
     if(d.price){const v=+el.value;if(!(v>=0))return;await S.db.collection('items').doc(d.price).update({price:v});S.items[d.price].price=v;toast('Cena sačuvana: '+fmt(v)+' RSD');return}
     if(d.cv){await S.db.collection('cats').doc(d.cv).update({visible:el.checked});S.cats[d.cv].visible=el.checked;toast('Sačuvano');return}
-    if(d.cs){await S.db.collection('cats').doc(d.cs).update({sort:+el.value});S.cats[d.cs].sort=+el.value;renderAdmin();return}
-    if(d.cn){await S.db.collection('cats').doc(d.cn).update({[d.f]:el.value});S.cats[d.cn][d.f]=el.value;toast('Sačuvano');return}
+    if(d.cs){await renumber('cats',cats(),d.cs,+el.value);renderAdmin();toast('Порядок категорий обновлён');return}
+    if(d.cn){await S.db.collection('cats').doc(d.cn).update({[d.f]:el.value});S.cats[d.cn][d.f]=el.value;if(d.cn===S.catNew&&d.f==='name_sr'){S.catNew=null;reAdm()}toast('Сохранено');return}
     if(d.inq){const [uid,i]=d.inq.split('|'),ref=S.db.doc('inquiries/'+uid),sn=await ref.get(),list=(sn.data()||{}).list||[];if(list[+i]){list[+i].status=el.value;await ref.set({list})}S.inq[d.inq].status=el.value;renderAdmin();return}
   }catch(err){toast('Nije sačuvano: '+(err.message||err.code))}
 });
@@ -1463,7 +1571,40 @@ document.addEventListener('change',async e=>{
 function labelTables(){document.querySelectorAll('.tbl:not(.mzw) > table').forEach(t=>{t.classList.add('tc');const hs=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());let hi=-1;
   t.querySelectorAll('tbody tr').forEach(tr=>{const cells=[...tr.children];if(hi<0){hi=cells.findIndex((td,i)=>hs[i]&&!td.querySelector('img.th-img'))}
     cells.forEach((td,i)=>{if(td.dataset.l===undefined)td.dataset.l=hs[i]||'';if(td.querySelector(':scope > img.th-img, :scope > .th-img')&&!hs[i])td.classList.add('tc-img');if(i===hi)td.classList.add('tc-h');if(td.colSpan>1)td.classList.add('tc-wide')})})})}
-(function(){let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;labelTables()})}).observe(document.body,{childList:true,subtree:true})})();
+/* ---------- custom select: replaces native <select> in the admin, keeps the native element as the source of truth ---------- */
+const CS={pop:null,sel:null,wrap:null,i:-1};
+function csLabel(sel){const o=sel.options[sel.selectedIndex];return o?o.textContent:''}
+function csEnhance(){document.querySelectorAll('#admRoot select:not([data-native]):not(.cs-native), #drawer select:not([data-native]):not(.cs-native)').forEach(sel=>{
+  const w=document.createElement('span');w.className='cs';sel.parentNode.insertBefore(w,sel);w.appendChild(sel);sel.classList.add('cs-native');sel.tabIndex=-1;sel.setAttribute('aria-hidden','true');
+  const b=document.createElement('button');b.type='button';b.className='cs-btn';b.setAttribute('aria-haspopup','listbox');b.setAttribute('aria-expanded','false');
+  const lab=sel.id&&document.querySelector(`label[for="${sel.id}"]`);if(lab){b.id=sel.id+'-cs';lab.htmlFor=b.id}else if(sel.getAttribute('aria-label'))b.setAttribute('aria-label',sel.getAttribute('aria-label'));
+  b.disabled=sel.disabled;b.innerHTML=`<span></span><i>${AICO.chev}</i>`;b.firstChild.textContent=csLabel(sel);w.appendChild(b);
+  b.addEventListener('click',()=>CS.sel===sel?csClose():csOpen(sel,w));
+  b.addEventListener('keydown',e=>{if(CS.sel===sel)return;if(['ArrowDown','ArrowUp','Enter',' '].includes(e.key)){e.preventDefault();csOpen(sel,w)}});
+  sel.addEventListener('change',()=>{b.firstChild.textContent=csLabel(sel)});
+})}
+function csOpen(sel,w){csClose();const r=w.getBoundingClientRect(),pop=document.createElement('div');pop.className='cs-pop';pop.setAttribute('role','listbox');
+  [...sel.options].forEach((o,ix)=>{const it=document.createElement('button');it.type='button';it.className='cs-opt';it.setAttribute('role','option');it.setAttribute('aria-selected',ix===sel.selectedIndex);it.disabled=o.disabled;it.innerHTML=`<i>${ix===sel.selectedIndex?AICO.check:''}</i><span></span>`;it.lastChild.textContent=o.textContent;
+    it.addEventListener('click',()=>csPick(ix));it.addEventListener('mousemove',()=>csAct(ix));pop.appendChild(it)});
+  document.body.appendChild(pop);const gap=6,below=innerHeight-r.bottom-12,above=r.top-12,h=Math.min(pop.scrollHeight,360),up=below<Math.min(h,220)&&above>below;
+  pop.style.minWidth=Math.max(r.width,200)+'px';pop.style.maxWidth=Math.min(420,innerWidth-24)+'px';pop.style.maxHeight=Math.max(160,Math.min(360,up?above:below))+'px';
+  const left=Math.min(r.left,innerWidth-12-Math.min(Math.max(r.width,200),innerWidth-24));pop.style.left=Math.max(12,left)+'px';
+  if(up){pop.classList.add('up');pop.style.bottom=(innerHeight-r.top+gap)+'px'}else pop.style.top=(r.bottom+gap)+'px';
+  CS.pop=pop;CS.sel=sel;CS.wrap=w;w.classList.add('open');w.querySelector('.cs-btn').setAttribute('aria-expanded','true');csAct(Math.max(0,sel.selectedIndex),true)}
+function csAct(ix,scroll){if(!CS.pop)return;const its=CS.pop.children;if(CS.i>=0&&its[CS.i])its[CS.i].classList.remove('act');CS.i=ix;if(its[ix]){its[ix].classList.add('act');if(scroll){const P=CS.pop,el=its[ix];if(el.offsetTop<P.scrollTop)P.scrollTop=el.offsetTop-6;else if(el.offsetTop+el.offsetHeight>P.scrollTop+P.clientHeight)P.scrollTop=el.offsetTop+el.offsetHeight-P.clientHeight+6}}}
+function csPick(ix){const sel=CS.sel,w=CS.wrap;if(!sel)return;csClose();const b=w.querySelector('.cs-btn');b&&b.focus();if(sel.selectedIndex!==ix){sel.selectedIndex=ix;sel.dispatchEvent(new Event('change',{bubbles:true}))}}
+function csClose(){if(CS.pop){CS.pop.remove();CS.wrap&&CS.wrap.classList.remove('open');const b=CS.wrap&&CS.wrap.querySelector('.cs-btn');b&&b.setAttribute('aria-expanded','false')}CS.pop=CS.sel=CS.wrap=null;CS.i=-1}
+document.addEventListener('mousedown',e=>{if(CS.pop&&!CS.pop.contains(e.target)&&!(CS.wrap&&CS.wrap.contains(e.target)))csClose()},true);
+document.addEventListener('scroll',e=>{if(CS.pop&&!CS.pop.contains(e.target))csClose()},true);
+addEventListener('resize',()=>csClose());
+document.addEventListener('keydown',e=>{if(!CS.pop)return;const n=CS.sel.options.length;if(['ArrowDown','ArrowUp','Home','End','Enter',' '].includes(e.key))e.stopPropagation();
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();const b=CS.wrap.querySelector('.cs-btn');csClose();b&&b.focus();return}
+  if(e.key==='ArrowDown'){e.preventDefault();csAct(Math.min(n-1,CS.i+1),true)}else if(e.key==='ArrowUp'){e.preventDefault();csAct(Math.max(0,CS.i-1),true)}
+  else if(e.key==='Home'){e.preventDefault();csAct(0,true)}else if(e.key==='End'){e.preventDefault();csAct(n-1,true)}
+  else if(e.key==='Enter'||e.key===' '){e.preventDefault();csPick(CS.i)}else if(e.key==='Tab'){csClose()}
+  else if(e.key.length===1){const k=e.key.toLowerCase(),o=[...CS.sel.options];const j=o.findIndex((x,i)=>i>CS.i&&x.textContent.trim().toLowerCase().startsWith(k));const j2=j>=0?j:o.findIndex(x=>x.textContent.trim().toLowerCase().startsWith(k));if(j2>=0)csAct(j2,true)}},true);
+(function(){let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;labelTables();csEnhance();if(CS.wrap&&!document.body.contains(CS.wrap))csClose()})}).observe(document.body,{childList:true,subtree:true})})();
+document.addEventListener('input',e=>{if(e.target.id==='calcT'){const v=+e.target.value||0;try{localStorage.setItem('sp_calcT',v)}catch(_){}const o=document.getElementById('calcOut');if(o)o.innerHTML=calcOut(v)}});
 document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.matches&&t.matches('input.pin'))setTimeout(()=>t.select(),0)});
 document.addEventListener('submit',async e=>{
   if(e.target.id==='siteForm'){e.preventDefault();const s=JSON.parse(JSON.stringify(S.site));s.phone=$('#s-phone').value.trim();s.whatsapp=$('#s-wa').value.replace(/\D/g,'');
