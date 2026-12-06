@@ -1294,7 +1294,8 @@ function drawTk(){
   const x=dishRows().find(y=>y.id===id);memo={};const total=recCost(r),tg=+cfg().targetNet||10;
   const parts=(r.rows||[]).map(z=>{const ing=S.ings[z.ref],pf=S.recs[z.ref],g=perGram(z.ref);return {z,ing,pf,name:ing?ing.name:pf?pf.name:z.raw,kg:g*1000,c:(+z.bruto||0)*g}}).sort((a,b)=>b.c-a.c);
   const wf=x?[['Цена гостя',x.price,'tot'],['НДС',-x.vat],['Комиссия',-x.comA],['Продукты',-x.prod],['Упаковка',-x.pack],['Доля расходов',-x.ohc],['Чистыми',x.real,'tot']].filter(p=>p[2]||Math.abs(p[1])>.5):[];
-  $('#drawer').innerHTML=`<div class="tk-top"><div>${x&&x.pic?`<img src="${esc(x.pic)}" alt="" class="tk-img">`:''}</div><div style="min-width:0"><span class="lbl" style="color:var(--ember)">Техкарта · ${esc(r.category||'')}</span><h2>${esc(x?x.name:r.name)}</h2><p class="muted small">Выход ${fmt(r.yield)} г · отход ${cfg().waste}% · ${r.tkDate?esc(r.tkDate):''}</p></div><button class="xbtn" id="tkClose" aria-label="Закрыть">×</button></div>
+  $('#drawer').innerHTML=`<div class="tk-top"><div>${x&&x.pic?`<img src="${esc(x.pic)}" alt="" class="tk-img">`:''}</div><div style="min-width:0"><span class="lbl" style="color:var(--ember)">${r.kind==='draft'?'Черновик техкарты':'Техкарта'} · ${esc(r.category||'')}</span><h2>${esc(x?x.name:r.name)}</h2><p class="muted small">Выход ${+r.yield?fmt(r.yield)+' г':'не указан'} · ${r.tkDate?esc(r.tkDate):''}</p></div><button class="xbtn" id="tkClose" aria-label="Закрыть">×</button></div>
+  ${r.kind==='draft'?`<p class="muted small" style="padding:12px;border:1px solid var(--ember);border-radius:12px">Черновик: себестоимость неполная и не участвует в рекомендациях по марже. ${esc(r.note||'')}</p>`:''}
   ${x?`<div class="tk-kps">${kpi('Цена сейчас',`<input type="number" step="10" inputmode="numeric" class="pin big" data-iprice="${esc(x.ik||'')}" data-pf="${pfFor()}" value="${x.base}" ${x.ik&&pfFor()?'':'disabled'} aria-label="Цена сейчас">`,F.ch==='hall'?'RSD · зал':'RSD · '+(F.ch==='wolt'?'Wolt':'Glovo'))}${kpi('Себестоимость',fmt(x.prod)+' RSD',fmt(x.fc,0)+'% фудкост')}${kpi('Чистыми',fmt(x.real)+' RSD',pct(x.realPct,tg),x.real<0?'bad':'good')}</div>
   <div class="wf">${wf.map(([l,v,t2])=>`<div class="${t2?'t':''}"><span>${l}</span><b class="${v<0?'neg':''}">${v<0?'−':''}${fmt(Math.abs(v))}</b></div>`).join('')}</div>
   ${(()=>{const pf=pfFor(),dis=x.ik&&pf?'':'disabled',[opt,mk]=oxParts(x),chn=F.ch==='hall'?'Зал':(F.ch==='wolt'?'Wolt':'Glovo')+(F.city&&F.city!=='avg'?' · '+F.city:'');
@@ -1303,7 +1304,7 @@ function drawTk(){
     :`<div class="tk-rp"><b class="good">✓ ${fmt(x.base)} RSD</b><span class="small muted">${x.unreach?'выше поднимать — рынок не примет':'цена в норме'}</span></div>`}
     ${x.tp?`<div class="small muted">Мин. цена, чтобы оставалось ${tg}% чистыми: ${fmt(x.tp)} RSD${x.unreach?' — это выше рынка':''}. Безубыточность: ${fmt(x.be)} RSD.</div>`:''}
     ${dis&&F.ch!=='hall'?'<div class="small muted">Чтобы менять цену доставки, выбери город на вкладке «Маржа блюд».</div>':''}</div>${oxBox(x,opt,mk)}`})()}`:''}
-  <h3 class="a-h3">Состав · ${fmt(total)} RSD</h3>
+  <h3 class="a-h3">${r.kind==='draft'?'Состав · стоимость подтверждённых продуктов':'Состав · '+fmt(total)+' RSD'}</h3>
   <div class="tbl"><table class="tk-t"><thead><tr><th>Продукт</th><th class="n">Брутто, г</th><th class="n">Цена, RSD/кг</th><th class="n">Стоимость</th><th>Доля</th></tr></thead><tbody>
   ${parts.map(o=>`<tr><td>${esc(o.name)}${o.pf?' <span class="muted small">(п/ф)</span>':''}${o.ing&&o.ing.status!=='real'?' <span class="chip c-est">оценка</span>':''}</td><td class="n">${fmt(o.z.bruto,1)}</td>
   <td class="n">${o.ing?`<input type="number" class="pin" data-ing="${esc(o.z.ref)}" value="${o.ing.price??''}" aria-label="Цена ${esc(o.name)}">`:fmt(o.kg)}</td><td class="n">${fmt(o.c,1)}</td><td><span class="bar"><i style="width:${total?o.c/total*100:0}%"></i></span> <span class="muted small">${total?fmt(o.c/total*100):0}%</span></td></tr>`).join('')}
@@ -1359,13 +1360,14 @@ function aCalc(){
 }
 function aItems(){
   const q=S.aq.toLowerCase(),list=items().filter(x=>(!S.acat||x.cat===S.acat)&&(!q||(x.name_sr+' '+x.name_en).toLowerCase().includes(q)));
+  const drafts=Object.entries(S.recs).filter(([id,r])=>r.kind==='draft'&&!itemOf(id));
   return aHead('Меню и фото',`${list.length} из ${Object.keys(S.items).length} позиций. Цена и «в меню» сохраняются сразу.`,`<div class="a-tools">${menuSeg('items')}<button class="btn b-ember b-sm" id="addItem">+ Новая позиция</button></div>`)+
   `<div class="tbar"><input id="aq" type="search" placeholder="Поиск…" value="${esc(S.aq)}" aria-label="Поиск"></div><div class="fchips gchips">${[{id:'',name_sr:'Все'},...cats()].map(c=>`<button type="button" data-acf="${esc(c.id)}" aria-pressed="${(S.acat||'')===c.id}">${esc(c.name_sr)}</button>`).join('')}</div>
   <div class="tbl"><table><thead><tr><th></th><th>Название</th><th>Категория</th><th>Порция</th><th class="n">Цена, RSD</th><th>Техкарта</th><th>В меню</th><th></th></tr></thead><tbody>
   ${list.map(x=>{const rid=Object.keys(S.recs).find(k=>itemOf(k)===x.id);return `<tr><td>${img(x.cut)||img(x.img)?`<img src="${esc(img(x.cut)||img(x.img))}" alt="" class="th-img">`:`<span class="chip c-est">нет фото</span>`}</td><td><b>${esc(x.name_sr)}</b><div class="muted small">${esc(x.name_en||'')}</div></td><td class="muted">${esc((S.cats[x.cat]||{}).name_sr||x.cat)}</td><td class="muted">${esc(x.pieces||'')}</td>
-    <td class="n"><input type="number" step="10" class="pin" data-iprice="${esc(x.id)}" value="${x.price??''}" aria-label="Цена ${esc(x.name_sr)}"></td><td>${rid?`<button class="lnk" data-tk="${esc(rid)}">открыть</button>`:'<span class="muted small">—</span>'}</td>
+    <td class="n"><input type="number" step="10" class="pin" data-iprice="${esc(x.id)}" value="${x.price??''}" aria-label="Цена ${esc(x.name_sr)}"></td><td>${rid?`<button class="lnk" data-tk="${esc(rid)}">${S.recs[rid].kind==='draft'?'черновик':'открыть'}</button>`:'<span class="muted small">—</span>'}</td>
     <td><input type="checkbox" class="sw" data-avail="${esc(x.id)}" ${x.available!==false?'checked':''} aria-label="В меню"></td><td><button class="btn b-line b-sm" data-edit="${esc(x.id)}">Изменить</button></td></tr>`}).join('')}
-  </tbody></table></div>`;
+  </tbody></table></div>${drafts.length?`<details class="mz-d"><summary>Черновики техкарт без позиции в меню · ${drafts.length}</summary><div class="cards">${drafts.map(([id,r])=>`<button class="dc" data-tk="${esc(id)}"><b>${esc(r.name||id)}</b><span class="muted small">${esc(r.category||'')}</span></button>`).join('')}</div></details>`:''}`;
 }
 // Insert-style renumbering: move `id` to place `pos` (1-based) and number the list 1..N; writes only changed docs.
 async function renumber(coll,list,id,pos){const arr=list.filter(x=>x.id!==id);const me=list.find(x=>x.id===id);if(me){pos=Math.max(1,Math.min(arr.length+1,Math.round(pos)||arr.length+1));arr.splice(pos-1,0,me)}
