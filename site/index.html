@@ -911,7 +911,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const t=k=>(T[S.lang]||T.sr)[k]??k;
 const L=(o,f)=>o?(o[f+'_'+S.lang]||o[f+'_sr']||''):'';
 const fmt=(n,d=0)=>Number(n||0).toLocaleString('sr-Latn-RS',{minimumFractionDigits:d,maximumFractionDigits:d});
-const IMGV='7';const img=p=>{p=String(p||'');if(/^cut\//.test(p))return p+'?v='+IMGV;if(/^(menu\/|img\/|\/_blob\/)/.test(p))return p;
+const IMGV='8';const img=p=>{p=String(p||'');if(/^cut\//.test(p))return p+'?v='+IMGV;if(/^(menu\/|img\/|\/_blob\/)/.test(p))return p;
   try{const u=new URL(p),cfg=window.SP_CONFIG||{},origin=new URL(cfg.supabaseUrl).origin,bucket=cfg.assetsBucket||'menu';if(u.origin===origin&&u.pathname.startsWith('/storage/v1/object/public/'+bucket+'/'))return u.href}catch(e){}return ''};
 const sortBy=(a,k='sort')=>a.sort((x,y)=>(+x[k]||0)-(+y[k]||0));
 const cats=()=>sortBy(Object.entries(S.cats).map(([id,c])=>({id,...c})));
@@ -932,13 +932,13 @@ function dishCard(x){
   const tags=[...(x.badges||[]).map(b=>`<span class="tag">${esc(b)}</span>`),...((x.diet||[]).includes('vegetarian')?[`<span class="tag veg">Veg</span>`]:[])].join('');
   const cu=img(x.cut),p=cu||img(x.img);
   return `<button class="dish" data-dish="${esc(x.id)}"><div class="ph">${p?`<img ${cu?'class="cut"':''} src="${esc(p)}" alt="${esc(L(x,'name'))}" loading="lazy">`:''}<div class="tags">${tags}</div></div>
-  <div class="bd"><h3>${esc(L(x,'name'))}</h3><p class="ds">${esc(L(x,'desc'))}</p><div class="ft"><span class="price">${fmt(x.price)}<small>RSD</small></span><span class="pcs">${esc(x.pieces||'')}</span></div></div></button>`;
+  <div class="bd"><h3>${esc(L(x,'name'))}</h3><p class="ds">${esc(L(x,'desc'))}</p><div class="ft">${+x.price>0?`<span class="price">${fmt(x.price)}<small>RSD</small></span>`:'<span></span>'}<span class="pcs">${esc(x.pieces||'')}</span></div></div></button>`;
 }
 function renderHome(){
   const mq=t('mq'),m=[...mq,...mq].map(s=>`<span>${esc(s)}</span><i>✦</i>`).join('');$('#mq').innerHTML=m+m;
   const its=S.items;
-  $('#sig').innerHTML=SIG.filter(id=>its[id]).map((id,i)=>{const x=its[id],c=img(x.cut)||img(x.img);return `<a href="#meni" data-dish="${esc(id)}" data-cut="${esc(c)}"><span class="n">0${i+1}</span><img class="thumb" src="${esc(c)}" alt="" loading="lazy"><h3>${esc(L(x,'name'))}</h3><span class="p">${fmt(x.price)} <small>RSD · ${esc(x.pieces||'')}</small></span></a>`}).join('');
-  $('#tiles').innerHTML=TILES.filter(([c])=>S.cats[c]).map(([c,f])=>{const n=Object.values(its).filter(x=>x.cat===c&&x.available!==false),min=Math.min(...n.map(x=>+x.price||1e9));return `<a class="tile" href="#meni" data-gocat="${esc(c)}"><img src="cut/${f}.webp" alt="" loading="lazy"><h3>${esc(L(S.cats[c],'name'))}</h3><span>${n.length} · ${t('from')} ${fmt(min)} RSD</span></a>`}).join('');
+  $('#sig').innerHTML=SIG.filter(id=>its[id]).map((id,i)=>{const x=its[id],c=img(x.cut)||img(x.img);return `<a href="#meni" data-dish="${esc(id)}" data-cut="${esc(c)}"><span class="n">0${i+1}</span><img class="thumb" src="${esc(c)}" alt="" loading="lazy"><h3>${esc(L(x,'name'))}</h3><span class="p">${+x.price>0?`${fmt(x.price)} <small>RSD · ${esc(x.pieces||'')}</small>`:esc(x.pieces||'')}</span></a>`}).join('');
+  $('#tiles').innerHTML=TILES.filter(([c])=>S.cats[c]).map(([c,f])=>{const n=Object.values(its).filter(x=>x.cat===c&&x.available!==false),prices=n.map(x=>+x.price).filter(p=>p>0),min=prices.length?Math.min(...prices):0;return `<a class="tile" href="#meni" data-gocat="${esc(c)}"><img src="cut/${f}.webp" alt="" loading="lazy"><h3>${esc(L(S.cats[c],'name'))}</h3><span>${n.length}${min?` · ${t('from')} ${fmt(min)} RSD`:''}</span></a>`}).join('');
   $('#factN').textContent=Object.values(its).filter(x=>x.available!==false).length;
   const safe=u=>/^https:\/\//.test(u||'')?u:'';
   $('#cityRows').innerHTML=cityList().map(c=>`<div class="row"><div><span class="lbl" style="color:var(--ember)">${esc(c.type||(c.hall?t('hall'):t('deliv')))}</span><h3>${esc(c.name)}</h3></div><div class="info"><span class="addr">${esc(c.address||'')}</span><span class="k">${esc(c.hours||'')}${c.phone?' · '+esc(c.phone):''}</span><div class="go">${safe(c.wolt)?`<a class="btn b-wolt b-sm" href="${esc(c.wolt)}" target="_blank" rel="noopener">Wolt ↗</a>`:''}${safe(c.glovo)?`<a class="btn b-glovo b-sm" href="${esc(c.glovo)}" target="_blank" rel="noopener">Glovo ↗</a>`:''}${safe(c.map)?`<a class="btn b-map b-sm" href="${esc(c.map)}" target="_blank" rel="noopener">${t('map')}</a>`:''}${safe(igOf(c))?`<a class="btn b-map b-sm" href="${esc(igOf(c))}" target="_blank" rel="noopener" aria-label="Instagram ${esc(c.name)}"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor"/></svg>Instagram</a>`:''}</div></div></div>`).join('');
@@ -953,7 +953,7 @@ function renderMenu(){
   const secs=cs.filter(c=>!S.cat||c.id===S.cat).map(c=>{const list=its.filter(x=>x.cat===c.id&&match(x));if(!list.length)return '';
     const withImg=list.filter(x=>img(x.cut)||img(x.img)).length>=list.length/2;
     return `<section class="cat-sec" id="c-${esc(c.id)}"><h2>${esc(L(c,'name'))}<span>${list.length}</span></h2>`+
-      (withImg?`<div class="grid">${list.map(dishCard).join('')}</div>`:`<div class="list">${list.map(x=>`<div class="li"><div><b>${esc(L(x,'name'))}</b><div class="muted" style="font-size:13px">${esc([x.pieces,L(x,'desc')].filter(Boolean).join(' · '))}</div></div><span class="price" style="font-size:16px">${fmt(x.price)}</span></div>`).join('')}</div>`)+`</section>`}).join('');
+      (withImg?`<div class="grid">${list.map(dishCard).join('')}</div>`:`<div class="list">${list.map(x=>`<div class="li"><div><b>${esc(L(x,'name'))}</b><div class="muted" style="font-size:13px">${esc([x.pieces,L(x,'desc')].filter(Boolean).join(' · '))}</div></div>${+x.price>0?`<span class="price" style="font-size:16px">${fmt(x.price)}</span>`:''}</div>`).join('')}</div>`)+`</section>`}).join('');
   $('#menuBody').innerHTML=secs||`<p class="empty">${t('noRes')}</p>`;
 }
 function openDish(id){
@@ -962,7 +962,7 @@ function openDish(id){
   <div style="display:flex;gap:6px;flex-wrap:wrap">${(x.badges||[]).map(b=>`<span class="tag">${esc(b)}</span>`).join('')}</div>
   <h3>${esc(L(x,'name'))}</h3><p class="muted">${esc(L(x,'desc'))}</p>
   ${L(x,'ing')?`<p><b>${t('ing')}:</b> ${esc(L(x,'ing'))}</p>`:''}
-  <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px"><span class="price" style="font-size:28px">${fmt(x.price)}<small>RSD</small></span><span class="pcs">${esc(x.pieces||'')}</span></div>
+  <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px">${+x.price>0?`<span class="price" style="font-size:28px">${fmt(x.price)}<small>RSD</small></span>`:'<span></span>'}<span class="pcs">${esc(x.pieces||'')}</span></div>
   ${S.qr?`<p class="qr-note">${t('qrP')}</p>`:`<a class="btn b-ember" href="#home-gradovi" id="dOrder">${t('order')}</a>`}</div>`;
   $('#modal').hidden=false;$('#xClose').focus();
 }
