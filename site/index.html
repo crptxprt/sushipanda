@@ -911,7 +911,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const t=k=>(T[S.lang]||T.sr)[k]??k;
 const L=(o,f)=>o?(o[f+'_'+S.lang]||o[f+'_sr']||''):'';
 const fmt=(n,d=0)=>Number(n||0).toLocaleString('sr-Latn-RS',{minimumFractionDigits:d,maximumFractionDigits:d});
-const IMGV='6';const img=p=>{p=String(p||'');if(/^cut\//.test(p))return p+'?v='+IMGV;if(/^(menu\/|img\/|\/_blob\/)/.test(p))return p;
+const IMGV='7';const img=p=>{p=String(p||'');if(/^cut\//.test(p))return p+'?v='+IMGV;if(/^(menu\/|img\/|\/_blob\/)/.test(p))return p;
   try{const u=new URL(p),cfg=window.SP_CONFIG||{},origin=new URL(cfg.supabaseUrl).origin,bucket=cfg.assetsBucket||'menu';if(u.origin===origin&&u.pathname.startsWith('/storage/v1/object/public/'+bucket+'/'))return u.href}catch(e){}return ''};
 const sortBy=(a,k='sort')=>a.sort((x,y)=>(+x[k]||0)-(+y[k]||0));
 const cats=()=>sortBy(Object.entries(S.cats).map(([id,c])=>({id,...c})));
