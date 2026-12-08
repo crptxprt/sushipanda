@@ -55,7 +55,7 @@ function homeContent(html, snapshot) {
   const active = Object.values(snapshot.items || {}).filter(item => item.available !== false);
   const featured = active.filter(item => item.cut || item.img).slice(0, 4);
   html = fillNode(html, 'sig', featured.map((item, i) =>
-    `<a href="/meni"><span class="n">0${i + 1}</span><img class="thumb" src="${escape(item.cut || item.img)}" alt="" loading="lazy"><h3>${escape(item.name_sr)}</h3><span class="p">${escape(item.price)} RSD</span></a>`).join(''));
+    `<a href="/meni"><span class="n">0${i + 1}</span><img class="thumb" src="${escape(item.cut || item.img)}" alt="" loading="lazy"><h3>${escape(item.name_sr)}</h3><span class="p">${Number(item.price)>0?`${escape(item.price)} RSD`:''}</span></a>`).join(''));
   html = fillNode(html, 'tiles', Object.entries(snapshot.cats || {})
     .filter(([, cat]) => cat.visible !== false)
     .sort((a, b) => (a[1].sort || 0) - (b[1].sort || 0))
@@ -77,7 +77,7 @@ function menuContent(html, snapshot) {
       .sort((a, b) => (a.sort || 0) - (b.sort || 0));
     if (!list.length) return '';
     return `<section class="cat-sec" id="c-${escape(id)}"><h2>${escape(cat.name_sr)}<span>${list.length}</span></h2><div class="list">${list.map(item =>
-      `<article class="li"><div><b>${escape(item.name_sr)}</b>${item.desc_sr ? `<p class="muted">${escape(item.desc_sr)}</p>` : ''}</div><span class="price">${escape(item.price)}<small>RSD</small></span></article>`).join('')}</div></section>`;
+      `<article class="li"><div><b>${escape(item.name_sr)}</b>${item.desc_sr ? `<p class="muted">${escape(item.desc_sr)}</p>` : ''}</div>${Number(item.price)>0?`<span class="price">${escape(item.price)}<small>RSD</small></span>`:''}</article>`).join('')}</div></section>`;
   }).join('');
   return fillNode(html, 'menuBody', sections);
 }

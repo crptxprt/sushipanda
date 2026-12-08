@@ -1028,15 +1028,15 @@ function monthCalc(){
 }
 const ohRatio=()=>{const M=monthCalc();return M.net?(M.costs+(cfg().includeHome?M.home:0))/M.net:0};
 function soldMap(){const m={};for(const p of Object.values(S.sales||{}))for(const [rid,it] of Object.entries(p.items||{}))m[rid]=(m[rid]||0)+(+it.qty||0);return m}
-function dishRows(){
+function dishRows(includeDraft=false){
   const c=cfg(),v=vr(),ch=F.ch,com=comFor(ch,F.city),mul=priceMul(ch),oh=ohRatio(),m=(+c.targetNet||10)/100,sold=soldMap();memo={};
-  const rows=Object.entries(S.recs).filter(([k,r])=>r.kind==='dish'&&priceOf(k)>0).map(([id,r])=>{
+  const rows=Object.entries(S.recs).filter(([k,r])=>(r.kind==='dish'||(includeDraft&&r.kind==='draft'&&itemOf(k)))&&priceOf(k)>0).map(([id,r])=>{
     const ik=itemOf(id),it=ik?S.items[ik]:null,menuP=priceOf(id),own=delP(it,ch,F.city),price=own>0?own:Math.round(menuP*mul),base=price,net=price/(1+v),vat=price-net,comA=price*com,prod=dishCost(ch!=='hall'&&r.rowsDel?{...r,rows:r.rowsDel}:r),pack=ch!=='hall'?packFor(r.category,id):hallFor(id);
     const rev=net-comA,ohc=rev*oh,real=rev-prod-pack-ohc,qty=sold[id]||0,k=(1/(1+v)-com)*(1-oh);
-    return {id,r,ik,it,name:it?it.name_sr:(r.menuName||r.name),cat:it?((S.cats[it.cat]||{}).name_sr||r.category):r.category,base,price,vat,comA,prod,pack,ohc,real,contrib:rev-prod-pack,realPct:real/price*100,fc:prod/net*100,qty,realTot:real*qty,
+    return {id,r,ik,it,draft:r.kind==='draft',name:it?it.name_sr:(r.menuName||r.name),cat:it?((S.cats[it.cat]||{}).name_sr||r.category):r.category,base,price,vat,comA,prod,pack,ohc,real,contrib:rev-prod-pack,realPct:real/price*100,fc:prod/net*100,qty,realTot:real*qty,
       menuP,own:own>0,be:k>0?c10((prod+pack)/k):null,tp:k-m>0?c10((prod+pack)/(k-m)):null,op:k-(+c.optNet||15)/100>0?Math.ceil((prod+pack)/(k-(+c.optNet||15)/100)/50)*50:null,est:hasEst(id),pic:it?(img(it.cut)||img(it.img)):''};
   });
-  const s=rows.filter(x=>x.qty>0),N=s.length,Q=s.reduce((a,x)=>a+x.qty,0),popT=N?0.7/N:0,tgt=+c.targetNet||10;
+  const s=rows.filter(x=>!x.draft&&x.qty>0),N=s.length,Q=s.reduce((a,x)=>a+x.qty,0),popT=N?0.7/N:0,tgt=+c.targetNet||10;
   for(const x of rows){const pop=Q&&x.qty/Q>=popT;
     x.adv=x.real<0?'loss':x.realPct<tgt?(pop||!x.qty?'raise':'rework'):(pop?'keep':x.qty?'promo':'nd');
     x.np=x.adv==='loss'||x.adv==='raise'||x.adv==='rework'?Math.max(x.tp||0,x.be||0):x.base;
@@ -1056,7 +1056,8 @@ function dishRows(){
     x.opGain=Math.max(0,(x.op-x.base)/(1+v)*(1-com))*x.qty;
     x.bought=!!(x.r&&(x.r.rows||[]).length&&(x.r.rows||[]).every(w=>/^bev_/.test(w.ref)));
     x.remove=!!(x.qty>0&&slow&&(x.real<0||x.realPct<tgt/2)&&!(x.bought&&x.contrib>0));
-    x.rflags=recFlags(x);x.cut=x.opt&&x.opt.tips.length?1:0;x.verdict=verdictFor(x,tgt);}
+    x.rflags=recFlags(x);x.cut=x.opt&&x.opt.tips.length?1:0;x.verdict=verdictFor(x,tgt);
+    if(x.draft){x.adv='draft';x.op=x.base;x.opGain=0;x.opStep=0;x.tp=null;x.be=null;x.remove=false;x.cut=0;x.verdict=['Уточнить техкарту и выход порции перед рекомендацией по цене'];}}
   return rows;
 }
 
@@ -1122,6 +1123,7 @@ function verdictFor(x,tgt){const out=[],m=x.mkt,o=x.opt,p=x.base;
 
 function topActions(rows){const A=[];
   for(const x of rows){
+    if(x.draft)continue;
     if(x.opt&&x.opt.saveM>0)A.push({m:x.opt.saveM,t:`<b>${esc(x.name)}</b>: урезать порцию (${esc(x.opt.tips.join(', '))})`,k:'Порция'});
     if(x.opGain>0&&x.op>x.base)A.push({m:x.opGain,t:`<b>${esc(x.name)}</b>: цена ${fmt(x.base)} → ${fmt(x.op)}${x.mkt?' (рынок до '+fmt(x.mkt.hi)+')':''}`,k:'Цена'});
     if(x.real<0&&x.qty&&!x.bought&&x.unreach)A.push({m:-x.real*x.qty,t:`<b>${esc(x.name)}</b>: в минус даже по цене рынка — снизить себестоимость`,k:'Рецепт'});}
@@ -1130,13 +1132,13 @@ function topActions(rows){const A=[];
   return `<div class="mz-top"><div><b class="mz-top-h">С чего начать — больше всего денег в месяц</b><ol>${top.map(a=>`<li><span class="tg ${a.k==='Порция'?'tg-slow':a.k==='Цена'?'tg-step':'tg-hit'}">${a.k}</span> ${a.t} <em>≈ +${fmt(a.m)} RSD/мес</em></li>`).join('')}</ol><p class="muted small">При тех же продажах. Цифры по продажам — из загруженного отчёта.</p></div>${rm.length?`<div class="mz-rm"><b class="mz-top-h">Кандидаты на вывод из меню</b><p class="small muted">Продаются мало и зарабатывают меньше ${+cfg().targetNet/2||5}% (или в минус). Сначала попробовать поднять цену/урезать порцию — если не помогает, убрать.</p><ul>${rm.map(x=>`<li>${esc(x.name)} <span class="muted small">· ${x.qty} прод./мес · ${fmt(x.real)} RSD с порции</span></li>`).join('')}</ul></div>`:''}</div>`}
 function subRow(x){const [opt,mk]=oxParts(x);
   return `<tr class="mz-sub${x.remove?' rm':''}" data-tk="${esc(x.id)}"><td class="c-img"></td><td colspan="7">${oxBox(x,opt,mk)}</td></tr>`}
-function oxParts(x){const o=x.opt,m=x.mkt,p=x.base;
+function oxParts(x){if(x.draft)return ['<span class="muted">Порция требует подтверждения по техкарте</span>','<span class="muted">Цена и маржа предварительные</span>'];const o=x.opt,m=x.mkt,p=x.base;
   const opt=x.bought?'<span class="muted">покупной товар — порция фиксированная</span>':!o?'<span class="muted">нет нормы для этой категории</span>':o.tips.length?`<b class="neg">Можно урезать</b> ${esc(o.tips.join(' · '))}<div class="small">≈ −${fmt(o.save)} RSD с порции${o.saveM?` · ≈ −${fmt(o.saveM)} RSD/мес`:''}</div>`:`<span class="good">В норме</span><div class="small muted">${o.P?esc(o.main)+' '+fmt(o.P,0)+' г (норма до '+fmt(o.b.p,0)+')':''}${o.R?' · рис '+fmt(o.R,0)+' г':''}</div>`;
   const mk=!m?'<span class="muted">нет сопоставимых позиций у конкурентов</span>':(()=>{const d=(p-m.mid)/m.mid;return `<b class="${d<-0.1?'warn':d>0.15?'neg':'good'}">${d<-0.1?'Дешевле на '+fmt(-d*100,0)+'%':d>0.15?'Дороже на '+fmt(d*100,0)+'%':'В рынке'}</b><div class="small muted">у нас ${fmt(p)} · регион ${m.lo===m.hi?fmt(m.mid):fmt(m.lo)+'–'+fmt(m.hi)} · Белград ~${fmt(m.bg)}</div>`})();
   return [opt,mk]}
 function oxBox(x,opt,mk){return `<div class="mz-ox"><div class="ox-v"><span class="ox-l">Что делать</span><ul>${x.verdict.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div><div class="ox-o"><span class="ox-l">Порция</span>${opt}</div><div class="ox-m"><span class="ox-l">Цена vs конкуренты</span>${mk}</div></div>`}
 
-const ADV={nd:['Нет продаж в отчёте','info'],loss:['В минус','bad'],raise:['Поднять цену','warn'],rework:['Пересмотреть','warn'],keep:['Держать','good'],promo:['Продвигать','info']};
+const ADV={nd:['Нет продаж в отчёте','info'],draft:['Черновик техкарты','warn'],loss:['В минус','bad'],raise:['Поднять цену','warn'],rework:['Пересмотреть','warn'],keep:['Держать','good'],promo:['Продвигать','info']};
 const advChip=a=>`<span class="chip c-${ADV[a][1]}">${ADV[a][0]}</span>`;
 const pct=(p,good)=>`<span class="pct ${p>=good?'good':p>=0?'warn':'bad'}">${fmt(p,1)}%</span>`;
 
@@ -1211,15 +1213,15 @@ function aDash(){
 function dishCardA(x){return `<button class="dc" data-tk="${esc(x.id)}">${x.pic?`<img src="${esc(x.pic)}" alt="" loading="lazy">`:'<span class="noimg">нет фото</span>'}<div><b>${esc(x.name)}</b><span>${fmt(x.price)} RSD · себест. ${fmt(x.prod)}</span><span>${pct(x.realPct,cfg().targetNet)} ${advChip(x.adv)}</span></div></button>`}
 function chanBar(){const cs=F.ch==='hall'?[]:CITIES[F.ch];return `<div class="seg">${[['hall','Зал'],['wolt','Wolt'],['glovo','Glovo']].map(([k,l])=>`<button data-fch="${k}" aria-pressed="${F.ch===k}">${l}</button>`).join('')}</div>${cs.length?`<div class="seg">${[['avg','Среднее'],...cs.map(c=>[c,c])].map(([k,l])=>`<button data-fcity="${k}" aria-pressed="${(F.city||'avg')===k}">${l}</button>`).join('')}</div>`:''}`}
 function aMarza(){
-  const tg=+cfg().targetNet||10;let rows=dishRows();const q=F.fq.toLowerCase();
+  const tg=+cfg().targetNet||10;let rows=dishRows(true);const q=F.fq.toLowerCase();
   const ALL=rows,cnt=a=>ALL.filter(x=>x.adv===a).length,total=rows.length;
-  if(F.af!=='all')rows=rows.filter(x=>F.af==='raise'?(x.adv==='raise'||x.adv==='rework'):F.af==='cut'?x.cut:F.af==='rm'?x.remove:F.af==='cheap'?(x.mktD!=null&&x.mktD<-0.1):x.adv===F.af);
+  if(F.af!=='all')rows=rows.filter(x=>F.af==='raise'?(x.adv==='raise'||x.adv==='rework'):F.af==='cut'?x.cut:F.af==='rm'?x.remove:F.af==='cheap'?(!x.draft&&x.mktD!=null&&x.mktD<-0.1):x.adv===F.af);
   if(q)rows=rows.filter(x=>x.name.toLowerCase().includes(q));
   const [k,dir]=F.sort;rows.sort((a,b)=>((a[k]>b[k])-(a[k]<b[k]))*dir||a.name.localeCompare(b.name));
   const th=(key,l,n)=>`<th class="${n?'n':''}"><button data-fsort="${key}">${l}${F.sort[0]===key?(F.sort[1]>0?' ↑':' ↓'):''}</button></th>`;
   const chlab=F.ch==='hall'?'в зале':F.ch==='wolt'?'в Wolt по цене Wolt, минус комиссия '+fmt(comFor('wolt',F.city)*100,1)+'%':'в Glovo по цене Glovo, минус комиссия '+fmt(comFor('glovo',F.city)*100,1)+'%';
   return aHead('Маржа блюд',`Сколько остаётся с каждого блюда ${chlab} после НДС, продуктов${F.ch!=='hall'?', упаковки':''} и доли расходов. Цель — ${tg}% чистыми. Нажми на блюдо — откроется техкарта.`,`<div class="a-tools">${chanBar()}</div>`)+
-  `<div class="tbar"><input id="fq" type="search" placeholder="Поиск блюда…" value="${esc(F.fq)}" aria-label="Поиск блюда"><div class="fchips">${[['all','Все',total],['loss','В минус',cnt('loss')],['raise','Поднять',cnt('raise')+cnt('rework')],['keep','Держать',cnt('keep')],['promo','Продвигать',cnt('promo')],['cut','Порция больше нормы',ALL.filter(x=>x.cut).length],['cheap','Дешевле рынка',ALL.filter(x=>x.mktD!=null&&x.mktD<-0.1).length],['rm','Убрать из меню?',ALL.filter(x=>x.remove).length]].map(([k2,l,n])=>`<button data-faf="${k2}" aria-pressed="${F.af===k2}">${l}${k2!=='all'?` <em>${n}</em>`:''}</button>`).join('')}</div></div>
+  `<div class="tbar"><input id="fq" type="search" placeholder="Поиск блюда…" value="${esc(F.fq)}" aria-label="Поиск блюда"><div class="fchips">${[['all','Все',total],['draft','Черновики',cnt('draft')],['loss','В минус',cnt('loss')],['raise','Поднять',cnt('raise')+cnt('rework')],['keep','Держать',cnt('keep')],['promo','Продвигать',cnt('promo')],['cut','Порция больше нормы',ALL.filter(x=>x.cut).length],['cheap','Дешевле рынка',ALL.filter(x=>!x.draft&&x.mktD!=null&&x.mktD<-0.1).length],['rm','Убрать из меню?',ALL.filter(x=>x.remove).length]].map(([k2,l,n])=>`<button data-faf="${k2}" aria-pressed="${F.af===k2}">${l}${k2!=='all'?` <em>${n}</em>`:''}</button>`).join('')}</div></div><p class="muted small">Черновики показаны для контроля: себестоимость и остаток с порции предварительные. Рекомендации по цене появятся после подтверждения техкарты.</p>
   <details class="mz-d"><summary>Как читать таблицу и куда уходят деньги</summary><div class="mz-help"><div><b>Как читать</b><ol>
     <li><b>Цена сейчас</b> — что стоит в меню. Можно поменять прямо тут, сайт обновится.</li>
     <li><b>Продукты</b> — сколько стоят продукты на одну порцию по техкарте. Ниже — фудкост: какая это доля от цены без НДС.</li>
@@ -1249,9 +1251,9 @@ function aMarza(){
     return `<tr data-tk="${esc(x.id)}" class="rowlink"><td class="c-img">${x.pic?`<img src="${esc(x.pic)}" alt="" class="th-img" loading="lazy">`:'<div class="th-img"></div>'}</td>
   <td class="c-nm"><b>${esc(x.name)}</b>${x.est?' <span class="chip c-est" title="Есть продукты без точной цены">оценка</span>':''}<div class="muted small">${esc(x.cat||'')}<span class="q-m">${x.qty?' · '+x.qty+' прод./мес':''}</span></div></td>
   <td class="n c-pr" data-l="Цена сейчас"><div class="cur"><b>${fmt(x.base)}</b> RSD</div>${F.ch!=='hall'?`<div class="small ${x.own?'muted':'neg'}">${x.own?(F.ch==='wolt'?'Wolt':'Glovo')+((!F.city||F.city==='avg')?', среднее':' '+F.city):(F.ch==='wolt'?'нет цены Wolt':'нет цены Glovo')}</div>`:''}<input type="number" step="10" min="0" inputmode="numeric" class="pin pin-s" data-iprice="${esc(x.ik||'')}" data-pf="${pf}" value="${x.base}" ${x.ik&&pf?'':'disabled title="Выбери город сверху, чтобы менять цену доставки"'} aria-label="Новая цена ${esc(x.name)}" title="Впиши новую цену и нажми Enter"></td>
-  <td class="n c-pd" data-l="Продукты">${fmt(x.prod)} RSD<div class="small ${x.fc>35?'neg':'muted'}">фудкост ${fmt(x.fc,0)}%</div></td>
-  <td class="n c-rl" data-l="Остаётся с порции"><b class="${x.real<0?'neg':''}">${fmt(x.real)} RSD</b><div class="small">${pct(x.realPct,tg)}</div><div class="small muted" title="Сколько блюдо приносит до вычета зарплат, аренды и других общих расходов">до расходов ${fmt(x.contrib)}</div></td>
-  <td class="n c-op" data-l="Рекомендуемая цена">${x.op>x.base?`<button class="btn b-sm ${x.real<0?'b-ember':'b-line'} op-b" data-apply="${esc(x.ik||'')}" data-pf="${pf}" data-np="${x.op}" ${dis} title="Поставить ${fmt(x.op)} RSD">↑ ${fmt(x.op)}</button><div class="small muted">+${fmt(x.op-x.base)} RSD${x.opGain?` · ≈ +${fmt(x.opGain)}/мес`:''}</div>`:`<span class="pct good">✓ ${fmt(x.base)}</span><div class="small muted">${x.unreach?'выше — рынок не примет':'цена в норме'}</div>`}<div class="op-tags">${x.opStep===2?`<span class="tg tg-step">шаг 1 · потом ${fmt(x.opNext)}</span>`:''}${dtag}</div>${x.tp?`<div class="small muted" title="Цена, при которой с блюда остаётся ${tg}% после всех расходов">мин. для ${tg}%: ${fmt(x.tp)}${x.unreach?' — выше рынка':''}</div>`:''}</td>
+  <td class="n c-pd" data-l="Продукты">${fmt(x.prod)} RSD<div class="small ${x.fc>35?'neg':'muted'}">${x.draft?'предварительно':'фудкост '+fmt(x.fc,0)+'%'}</div></td>
+  <td class="n c-rl" data-l="Остаётся с порции"><b class="${x.real<0?'neg':''}">${fmt(x.real)} RSD</b><div class="small">${x.draft?'предварительно':pct(x.realPct,tg)}</div><div class="small muted" title="Сколько блюдо приносит до вычета зарплат, аренды и других общих расходов">до расходов ${fmt(x.contrib)}</div></td>
+  <td class="n c-op" data-l="Рекомендуемая цена">${x.draft?'<span class="muted small">После подтверждения техкарты</span>':x.op>x.base?`<button class="btn b-sm ${x.real<0?'b-ember':'b-line'} op-b" data-apply="${esc(x.ik||'')}" data-pf="${pf}" data-np="${x.op}" ${dis} title="Поставить ${fmt(x.op)} RSD">↑ ${fmt(x.op)}</button><div class="small muted">+${fmt(x.op-x.base)} RSD${x.opGain?` · ≈ +${fmt(x.opGain)}/мес`:''}</div>`:`<span class="pct good">✓ ${fmt(x.base)}</span><div class="small muted">${x.unreach?'выше — рынок не примет':'цена в норме'}</div>`}<div class="op-tags">${x.opStep===2?`<span class="tg tg-step">шаг 1 · потом ${fmt(x.opNext)}</span>`:''}${dtag}</div>${x.tp?`<div class="small muted" title="Цена, при которой с блюда остаётся ${tg}% после всех расходов">мин. для ${tg}%: ${fmt(x.tp)}${x.unreach?' — выше рынка':''}</div>`:''}</td>
   <td class="n muted c-q" data-l="Продаж / мес">${x.qty||'—'}</td><td class="c-st">${advChip(x.adv)}</td></tr>${subRow(x)}`}).join('')}
   </tbody></table></div><p class="muted small" style="margin-top:10px">«Продаж / мес» — из загруженного отчёта продаж. Статус: <b>Поднять цену</b> — продаётся, но цена ниже нужной; <b>Пересмотреть</b> — и продаётся мало, и маржи нет; <b>Держать</b> — популярно и прибыльно; <b>Продвигать</b> — прибыльно, но продаётся мало. Нажми на строку — откроется техкарта.</p>`+noTk();
 }
@@ -1291,14 +1293,14 @@ function noTk(){
 function openTk(id){F.open=id;drawTk()}
 function drawTk(){
   const id=F.open,r=S.recs[id];if(!r){$('#drawer').hidden=true;return}
-  const x=dishRows().find(y=>y.id===id);memo={};const total=recCost(r),tg=+cfg().targetNet||10;
+  const x=dishRows(true).find(y=>y.id===id);memo={};const total=recCost(r),tg=+cfg().targetNet||10;
   const parts=(r.rows||[]).map(z=>{const ing=S.ings[z.ref],pf=S.recs[z.ref],g=perGram(z.ref);return {z,ing,pf,name:ing?ing.name:pf?pf.name:z.raw,kg:g*1000,c:(+z.bruto||0)*g}}).sort((a,b)=>b.c-a.c);
-  const wf=x?[['Цена гостя',x.price,'tot'],['НДС',-x.vat],['Комиссия',-x.comA],['Продукты',-x.prod],['Упаковка',-x.pack],['Доля расходов',-x.ohc],['Чистыми',x.real,'tot']].filter(p=>p[2]||Math.abs(p[1])>.5):[];
+  const wf=x?[['Цена гостя',x.price,'tot'],['НДС',-x.vat],['Комиссия',-x.comA],['Продукты',-x.prod],['Упаковка',-x.pack],['Доля расходов',-x.ohc],[x.draft?'Чистыми · оценка':'Чистыми',x.real,'tot']].filter(p=>p[2]||Math.abs(p[1])>.5):[];
   $('#drawer').innerHTML=`<div class="tk-top"><div>${x&&x.pic?`<img src="${esc(x.pic)}" alt="" class="tk-img">`:''}</div><div style="min-width:0"><span class="lbl" style="color:var(--ember)">${r.kind==='draft'?'Черновик техкарты':'Техкарта'} · ${esc(r.category||'')}</span><h2>${esc(x?x.name:r.name)}</h2><p class="muted small">Выход ${+r.yield?fmt(r.yield)+' г':'не указан'} · ${r.tkDate?esc(r.tkDate):''}</p></div><button class="xbtn" id="tkClose" aria-label="Закрыть">×</button></div>
   ${r.kind==='draft'?`<p class="muted small" style="padding:12px;border:1px solid var(--ember);border-radius:12px">Черновик: себестоимость неполная и не участвует в рекомендациях по марже. ${esc(r.note||'')}</p>`:''}
-  ${x?`<div class="tk-kps">${kpi('Цена сейчас',`<input type="number" step="10" inputmode="numeric" class="pin big" data-iprice="${esc(x.ik||'')}" data-pf="${pfFor()}" value="${x.base}" ${x.ik&&pfFor()?'':'disabled'} aria-label="Цена сейчас">`,F.ch==='hall'?'RSD · зал':'RSD · '+(F.ch==='wolt'?'Wolt':'Glovo'))}${kpi('Себестоимость',fmt(x.prod)+' RSD',fmt(x.fc,0)+'% фудкост')}${kpi('Чистыми',fmt(x.real)+' RSD',pct(x.realPct,tg),x.real<0?'bad':'good')}</div>
+  ${x?`<div class="tk-kps">${kpi('Цена сейчас',`<input type="number" step="10" inputmode="numeric" class="pin big" data-iprice="${esc(x.ik||'')}" data-pf="${pfFor()}" value="${x.base}" ${x.ik&&pfFor()?'':'disabled'} aria-label="Цена сейчас">`,F.ch==='hall'?'RSD · зал':'RSD · '+(F.ch==='wolt'?'Wolt':'Glovo'))}${kpi('Себестоимость',fmt(x.prod)+' RSD',fmt(x.fc,0)+'% фудкост')}${kpi(x.draft?'Чистыми · оценка':'Чистыми',fmt(x.real)+' RSD',x.draft?'Черновик техкарты':pct(x.realPct,tg),x.real<0?'bad':'good')}</div>
   <div class="wf">${wf.map(([l,v,t2])=>`<div class="${t2?'t':''}"><span>${l}</span><b class="${v<0?'neg':''}">${v<0?'−':''}${fmt(Math.abs(v))}</b></div>`).join('')}</div>
-  ${(()=>{const pf=pfFor(),dis=x.ik&&pf?'':'disabled',[opt,mk]=oxParts(x),chn=F.ch==='hall'?'Зал':(F.ch==='wolt'?'Wolt':'Glovo')+(F.city&&F.city!=='avg'?' · '+F.city:'');
+  ${(()=>{if(x.draft)return '<div class="tk-rec"><span class="ox-l">Рекомендация по цене появится после подтверждения техкарты.</span></div>';const pf=pfFor(),dis=x.ik&&pf?'':'disabled',[opt,mk]=oxParts(x),chn=F.ch==='hall'?'Зал':(F.ch==='wolt'?'Wolt':'Glovo')+(F.city&&F.city!=='avg'?' · '+F.city:'');
     return `<div class="tk-rec${x.remove?' rm':''}"><div class="tk-rh"><span class="ox-l">Рекомендуемая цена · ${esc(chn)}</span>${advChip(x.adv)}</div>
     ${x.op>x.base?`<div class="tk-rp"><b>${fmt(x.base)} → ${fmt(x.op)} RSD</b><button class="btn b-sm ${x.real<0?'b-ember':'b-line'}" data-apply="${esc(x.ik||'')}" data-pf="${pf}" data-np="${x.op}" ${dis}>Поставить ${fmt(x.op)}</button></div><div class="small muted">+${fmt(x.op-x.base)} RSD с порции${x.opGain?` · ≈ +${fmt(x.opGain)} RSD/мес`:''}${x.opStep===2?` · это шаг 1, потом ${fmt(x.opNext)}`:''}</div>`
     :`<div class="tk-rp"><b class="good">✓ ${fmt(x.base)} RSD</b><span class="small muted">${x.unreach?'выше поднимать — рынок не примет':'цена в норме'}</span></div>`}
