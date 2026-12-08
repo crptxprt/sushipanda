@@ -71,6 +71,7 @@ p{margin:0}a{color:inherit}button{font:inherit;cursor:pointer}
 .btn[aria-disabled=true]{opacity:.35;pointer-events:none}
 .muted{color:var(--tx-2)}
 .tag{display:inline-block;font:700 10px/1 var(--f-b);letter-spacing:.1em;text-transform:uppercase;padding:6px 8px;border-radius:999px;background:var(--ember);color:#fff}
+.tag.diet{background:var(--ok)}
 .tag.off{background:var(--cream-2);color:var(--tx-2)}
 /* header */
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--ink)}
@@ -204,7 +205,9 @@ footer .giant{font:900 min(18.6vw,280px)/.78 var(--f-d);color:var(--ember);text-
 .dish:hover .ph::before{transform:translate(-50%,-50%) scale(1.08)}
 .dish .ph img{position:relative}
 .dish .ph img.cut{object-fit:contain;padding:6%;filter:drop-shadow(0 16px 16px rgba(60,20,10,.28))}
+.dish .ph img.breakfast-photo{object-position:center 25%;transform:scale(1.17);transform-origin:center 30%}
 .dish:hover .ph img.cut{transform:scale(1.06) rotate(-3deg)}
+.dish:hover .ph img.breakfast-photo{transform:scale(1.22)}
 .dish .ph:not(:has(img.cut))::before{display:none}
 .dish:hover .ph img{transform:scale(1.05)}
 .dish .ph .tags{position:absolute;left:12px;top:12px;display:flex;gap:6px}
@@ -225,6 +228,7 @@ footer .giant{font:900 min(18.6vw,280px)/.78 var(--f-d);color:var(--ember);text-
 .sheet .ph{background:var(--ember);display:grid;place-items:center;min-height:300px}
 .sheet .ph img{width:100%;height:100%;object-fit:cover}
 .sheet .ph img.cut{object-fit:contain;padding:10%}
+.sheet .ph img.breakfast-photo{object-position:center 25%}
 .sheet .bd{padding:28px;display:grid;gap:12px;align-content:start}
 .sheet h3{font-size:52px}
 .xbtn{justify-self:end;background:var(--cream-2);border:0;border-radius:999px;width:38px;height:38px;font-size:20px}
@@ -932,9 +936,10 @@ function dishCard(x){
   const dietBadge=S.lang==='en'?'Vege':'Posno';
   const badges=(x.badges||[]).map(b=>/^(posno|veg|vege|vegetarian)$/i.test(b)?dietBadge:b);
   if((x.diet||[]).includes('vegetarian')&&!badges.some(b=>b.toLowerCase()===dietBadge.toLowerCase()))badges.push(dietBadge);
-  const tags=badges.map(b=>`<span class="tag">${esc(b)}</span>`).join('');
+  const tags=badges.map(b=>`<span class="tag${b===dietBadge?' diet':''}">${esc(b)}</span>`).join('');
   const cu=img(x.cut),p=cu||img(x.img);
-  return `<button class="dish" data-dish="${esc(x.id)}"><div class="ph">${p?`<img ${cu?'class="cut"':''} src="${esc(p)}" alt="${esc(L(x,'name'))}" loading="lazy">`:''}<div class="tags">${tags}</div></div>
+  const photoClass=cu?'cut':x.cat==='dorucak'?'breakfast-photo':'';
+  return `<button class="dish" data-dish="${esc(x.id)}"><div class="ph">${p?`<img class="${photoClass}" src="${esc(p)}" alt="${esc(L(x,'name'))}" loading="lazy">`:''}<div class="tags">${tags}</div></div>
   <div class="bd"><h3>${esc(L(x,'name'))}</h3><p class="ds">${esc(L(x,'desc'))}</p><div class="ft">${+x.price>0?`<span class="price">${fmt(x.price)}<small>RSD</small></span>`:'<span></span>'}<span class="pcs">${esc(x.pieces||'')}</span></div></div></button>`;
 }
 function renderHome(){
@@ -960,8 +965,8 @@ function renderMenu(){
   $('#menuBody').innerHTML=secs||`<p class="empty">${t('noRes')}</p>`;
 }
 function openDish(id){
-  const x=S.items[id];if(!x)return;const cu=img(x.cut),p=cu||img(x.img);
-  $('#sheet').innerHTML=`${p?`<div class="ph"><img ${cu?'class="cut"':''} src="${esc(p)}" alt=""></div>`:''}<div class="bd" ${p?'':'style="grid-column:1/-1"'}><button class="xbtn" id="xClose" aria-label="Zatvori">×</button>
+  const x=S.items[id];if(!x)return;const cu=img(x.cut),p=cu||img(x.img),photoClass=cu?'cut':x.cat==='dorucak'?'breakfast-photo':'';
+  $('#sheet').innerHTML=`${p?`<div class="ph"><img class="${photoClass}" src="${esc(p)}" alt=""></div>`:''}<div class="bd" ${p?'':'style="grid-column:1/-1"'}><button class="xbtn" id="xClose" aria-label="Zatvori">×</button>
   <div style="display:flex;gap:6px;flex-wrap:wrap">${(x.badges||[]).map(b=>`<span class="tag">${esc(b)}</span>`).join('')}</div>
   <h3>${esc(L(x,'name'))}</h3><p class="muted">${esc(L(x,'desc'))}</p>
   ${L(x,'ing')?`<p><b>${t('ing')}:</b> ${esc(L(x,'ing'))}</p>`:''}
