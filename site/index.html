@@ -71,7 +71,7 @@ p{margin:0}a{color:inherit}button{font:inherit;cursor:pointer}
 .btn[aria-disabled=true]{opacity:.35;pointer-events:none}
 .muted{color:var(--tx-2)}
 .tag{display:inline-block;font:700 10px/1 var(--f-b);letter-spacing:.1em;text-transform:uppercase;padding:6px 8px;border-radius:999px;background:var(--ember);color:#fff}
-.tag.veg{background:var(--ok)}.tag.off{background:var(--cream-2);color:var(--tx-2)}
+.tag.off{background:var(--cream-2);color:var(--tx-2)}
 /* header */
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--ink)}
 header.top{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);z-index:50;transition:background .25s,color .25s,box-shadow .25s;color:var(--cream)}
@@ -929,7 +929,9 @@ function applyStatic(){
 function cityList(){return (S.site.cities||[])}
 function renderOrder(){}
 function dishCard(x){
-  const tags=[...(x.badges||[]).map(b=>`<span class="tag">${esc(b)}</span>`),...((x.diet||[]).includes('vegetarian')?[`<span class="tag veg">Veg</span>`]:[])].join('');
+  const badges=(x.badges||[]).map(b=>/^(veg|vege|vegetarian)$/i.test(b)?'Posno':b);
+  if((x.diet||[]).includes('vegetarian')&&!badges.some(b=>b.toLowerCase()==='posno'))badges.push('Posno');
+  const tags=badges.map(b=>`<span class="tag">${esc(b)}</span>`).join('');
   const cu=img(x.cut),p=cu||img(x.img);
   return `<button class="dish" data-dish="${esc(x.id)}"><div class="ph">${p?`<img ${cu?'class="cut"':''} src="${esc(p)}" alt="${esc(L(x,'name'))}" loading="lazy">`:''}<div class="tags">${tags}</div></div>
   <div class="bd"><h3>${esc(L(x,'name'))}</h3><p class="ds">${esc(L(x,'desc'))}</p><div class="ft">${+x.price>0?`<span class="price">${fmt(x.price)}<small>RSD</small></span>`:'<span></span>'}<span class="pcs">${esc(x.pieces||'')}</span></div></div></button>`;
@@ -1430,12 +1432,12 @@ function drawEditor(){
   <div class="fld"><label for="e-desc_en">Описание (EN)</label><textarea id="e-desc_en" data-e="desc_en">${esc(x.desc_en)}</textarea></div>
   ${f('ing_sr','Состав (SR)')}${f('ing_en','Состав (EN)')}
   <div class="fld"><label for="e-badges">Метки через запятую: Popularno, Ljuto, Novo</label><input id="e-badges" data-e="badges" value="${esc((x.badges||[]).join(', '))}"></div>
-  <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" class="sw" id="e-veg" ${(x.diet||[]).includes('vegetarian')?'checked':''}> Вегетарианское</label>
+  <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" class="sw" id="e-posno" ${(x.diet||[]).includes('vegetarian')?'checked':''}> Посно</label>
   <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" class="sw" id="e-av" ${x.available!==false?'checked':''}> Показывать в меню</label>
   ${confirmDel?`<div class="confirm">Удалить «${esc(x.name_sr)}» навсегда? <button class="btn b-ember b-sm" id="eDelYes">Удалить</button><button class="btn b-line b-sm" id="eDelNo">Отмена</button></div>`:''}
   <div class="acts">${isNew?'<span></span>':`<button class="btn b-line b-sm" id="eDel" style="color:var(--ember-2)">Удалить позицию</button>`}<button class="btn b-ember" id="eSave">${isNew?'Добавить в меню':'Сохранить'}</button></div>`;
 }
-function readEditor(){const x=S.edit.x;$$('#drawer [data-e]').forEach(e=>{const k=e.dataset.e;x[k]=k==='price'||k==='sort'?(e.value===''?null:+e.value):k==='badges'?e.value.split(',').map(s=>s.trim()).filter(Boolean):e.value});x.diet=$('#e-veg').checked?['vegetarian']:[];x.available=$('#e-av').checked;return x}
+function readEditor(){const x=S.edit.x;$$('#drawer [data-e]').forEach(e=>{const k=e.dataset.e;x[k]=k==='price'||k==='sort'?(e.value===''?null:+e.value):k==='badges'?e.value.split(',').map(s=>s.trim()).filter(Boolean).map(b=>/^(veg|vege|vegetarian)$/i.test(b)?'Posno':b):e.value});x.diet=$('#e-posno').checked?['vegetarian']:[];x.available=$('#e-av').checked;return x}
 async function saveEditor(){
   const x=readEditor();if(!x.name_sr||!(x.price>=0)){toast('Впиши название и цену.');return}
   const data={cat:x.cat,name_sr:x.name_sr,name_en:x.name_en||'',desc_sr:x.desc_sr||'',desc_en:x.desc_en||'',ing_sr:x.ing_sr||'',ing_en:x.ing_en||'',pieces:x.pieces||'',price:+x.price,badges:x.badges||[],allergens:x.allergens||[],diet:x.diet||[],img:x.img||'',cut:x.cut||'',available:x.available!==false,sort:+x.sort||0};
