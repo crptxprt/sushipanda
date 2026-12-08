@@ -929,8 +929,9 @@ function applyStatic(){
 function cityList(){return (S.site.cities||[])}
 function renderOrder(){}
 function dishCard(x){
-  const badges=(x.badges||[]).map(b=>/^(veg|vege|vegetarian)$/i.test(b)?'Posno':b);
-  if((x.diet||[]).includes('vegetarian')&&!badges.some(b=>b.toLowerCase()==='posno'))badges.push('Posno');
+  const dietBadge=S.lang==='en'?'Vege':'Posno';
+  const badges=(x.badges||[]).map(b=>/^(posno|veg|vege|vegetarian)$/i.test(b)?dietBadge:b);
+  if((x.diet||[]).includes('vegetarian')&&!badges.some(b=>b.toLowerCase()===dietBadge.toLowerCase()))badges.push(dietBadge);
   const tags=badges.map(b=>`<span class="tag">${esc(b)}</span>`).join('');
   const cu=img(x.cut),p=cu||img(x.img);
   return `<button class="dish" data-dish="${esc(x.id)}"><div class="ph">${p?`<img ${cu?'class="cut"':''} src="${esc(p)}" alt="${esc(L(x,'name'))}" loading="lazy">`:''}<div class="tags">${tags}</div></div>
