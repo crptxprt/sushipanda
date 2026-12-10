@@ -199,18 +199,20 @@ footer .giant{font:900 min(18.6vw,280px)/.78 var(--f-d);color:var(--ember);text-
 .dish{background:var(--paper);border:0;border-radius:var(--r);padding:0;text-align:left;color:inherit;overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s}
 .dish:hover{transform:translateY(-4px);box-shadow:0 22px 40px -26px rgba(21,17,16,.6)}
 .dish .ph{aspect-ratio:1/1;background:var(--cream-2);position:relative;overflow:hidden}
-.dish.breakfast .ph{aspect-ratio:4/5;flex:none}
+.dish.breakfast .ph{aspect-ratio:1;flex:none}
 .dish .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
 .dish .ph:has(img.cut){background:var(--cream-2)}
 .dish .ph::before{content:"";position:absolute;left:50%;top:54%;width:62%;aspect-ratio:1;border-radius:50%;background:var(--ember);transform:translate(-50%,-50%) scale(.92);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 .dish:hover .ph::before{transform:translate(-50%,-50%) scale(1.08)}
 .dish .ph img{position:relative}
 .dish .ph img.cut{object-fit:contain;padding:6%;filter:drop-shadow(0 16px 16px rgba(60,20,10,.28))}
-.dish .ph img.breakfast-photo{object-fit:contain;object-position:center;transform:none}
+.dish .ph img.breakfast-photo{object-fit:cover;object-position:center top;transform:none}
 .dish:hover .ph img.cut{transform:scale(1.06) rotate(-3deg)}
 .dish:hover .ph img.breakfast-photo{transform:none}
 .dish .ph:not(:has(img.cut))::before{display:none}
 .dish:hover .ph img{transform:scale(1.05)}
+.dish.ramen .ph img.cut{padding:0;transform:scale(1.22)}
+.dish.ramen:hover .ph img.cut{transform:scale(1.27) rotate(-3deg)}
 .dish .ph .tags{position:absolute;left:12px;top:12px;display:flex;gap:6px}
 .dish .bd{padding:16px 18px 18px;display:grid;gap:6px;flex:1}
 .dish h3{font-size:30px;line-height:.9}
@@ -941,7 +943,7 @@ function dishCard(x){
   const tags=badges.map(b=>`<span class="tag${b===dietBadge?' diet':''}">${esc(b)}</span>`).join('');
   const cu=img(x.cut),p=cu||img(x.img);
   const photoClass=cu?'cut':x.cat==='dorucak'?'breakfast-photo':'';
-  return `<button class="dish${x.cat==='dorucak'?' breakfast':''}" data-dish="${esc(x.id)}"><div class="ph">${p?`<img class="${photoClass}" src="${esc(p)}" alt="${esc(L(x,'name'))}" loading="lazy">`:''}<div class="tags">${tags}</div></div>
+  return `<button class="dish${x.cat==='dorucak'?' breakfast':''}${x.cat==='ramen'?' ramen':''}" data-dish="${esc(x.id)}"><div class="ph">${p?`<img class="${photoClass}" src="${esc(p)}" alt="${esc(L(x,'name'))}" loading="lazy">`:''}<div class="tags">${tags}</div></div>
   <div class="bd"><h3>${esc(L(x,'name'))}</h3><p class="ds">${esc(L(x,'desc'))}</p><div class="ft">${+x.price>0?`<span class="price">${fmt(x.price)}<small>RSD</small></span>`:'<span></span>'}<span class="pcs">${esc(x.pieces||'')}</span></div></div></button>`;
 }
 function renderHome(){
