@@ -793,7 +793,8 @@ tr.row-new td{background:#fff4e6!important}
 <main class="view" id="v-meni">
   <section class="m-hero"><div class="wrap"><h1 data-i="nMenu"></h1></div><img data-view-src="cut/menu-hero.webp?v=3" alt=""></section>
   <div class="qr-bar" id="qrBar"></div><div class="m-tools"><div class="wrap"><div class="cats" id="catBar"></div><input class="search" id="q" type="search" data-ph="search" aria-label="Pretraga"></div></div>
-  <div class="wrap" id="menuBody" style="padding-bottom:90px"></div>
+  <div class="wrap" id="menuBody"></div>
+  <p class="wrap" data-i="menuFootnote" style="padding:30px 0 90px;color:var(--muted);font-size:14px">Cene su u dinarima (RSD) sa PDV-om. Za informacije o alergenima pitajte osoblje.</p>
 </main>
 
 <main class="view" id="v-ketering">
@@ -896,12 +897,12 @@ uName:'Name',uType:'Event type',uCity:'City',uDate:'Date',uGuests:'Guests',uMsg:
 uOk:'Inquiry saved. Opening WhatsApp with a ready message — send it and we will reply right away.',uOkNoDb:'Opening WhatsApp with a ready message. If it does not open, call us: ',uErr:'Enter your name and phone.',
 contact:'Contact',fAbout:'A modern sushi brand from Serbia, founded in 2025. Delivery, a restaurant, sushi bars and catering.'}};
 
-Object.assign(T.sr,{nStory:'Naša priča',seeMenu:'Pogledaj meni',order:'Naruči',heroP:'Porodični sushi restoran i sushi barovi. Sveže rolnice i velike porcije u Kragujevcu, Kraljevu i Jagodini.',
+Object.assign(T.sr,{menuFootnote:'Cene su u dinarima (RSD) sa PDV-om. Za informacije o alergenima pitajte osoblje.',nStory:'Naša priča',seeMenu:'Pogledaj meni',order:'Naruči',heroP:'Porodični sushi restoran i sushi barovi. Sveže rolnice i velike porcije u Kragujevcu, Kraljevu i Jagodini.',
 sigH:'Najtraženije',sigP:'Rolnice i jela koja gosti najčešće naručuju. Pređi mišem preko naziva.',catH:'Šta jedemo danas?',
 storyE:'Naša priča',storyH:'Porodica. <em>Tri grada.</em> Jedan ukus.',storyP:'Sushi Panda je porodični restoran. Počeli smo u Kragujevcu 2025. sa jednom idejom: pošten sushi, velike porcije i isti kvalitet u svakom gradu. Danas kuvamo u Kragujevcu, Kraljevu i Jagodini — isti meni, isti recepti, ista ekipa.',
 map:'Mapa',fact1:'godina osnivanja',fact2:'grada',fact3:'jela u meniju',cityH:'Gde smo',cityP:'Restoran u Kragujevcu i sushi barovi u Kraljevu i Jagodini. Isti meni svuda — dođi ili naruči preko Wolt i Glovo.',
 ctaH:'Sushi za vaš događaj',ctaB:'Ketering ponuda',mq:['Sveže svaki dan','Velike porcije','Kragujevac','Kraljevo','Jagodina','Porodični restoran','Wolt & Glovo'],from:'od'});
-Object.assign(T.en,{nStory:'Our story',seeMenu:'See the menu',order:'Order',heroP:'A family sushi restaurant. Fresh rolls and generous portions in Kragujevac, Kraljevo and Jagodina.',
+Object.assign(T.en,{menuFootnote:'Prices are in Serbian dinars (RSD) and include VAT. Please ask our staff about allergens.',nStory:'Our story',seeMenu:'See the menu',order:'Order',heroP:'A family sushi restaurant. Fresh rolls and generous portions in Kragujevac, Kraljevo and Jagodina.',
 sigH:'Most ordered',sigP:'The rolls and dishes our guests order most. Hover a name to see it.',catH:'What are we eating today?',
 storyE:'Our story',storyH:'Family. <em>Three cities.</em> One taste.',storyP:'Sushi Panda is a family restaurant. We started in Kragujevac in 2025 with one idea: honest sushi, generous portions and the same quality in every city. Today we cook in Kragujevac, Kraljevo and Jagodina — same menu, same recipes, same team.',
 map:'Map',fact1:'founded',fact2:'cities',fact3:'dishes on the menu',cityH:'Where we are',cityP:'A restaurant in Kragujevac and sushi bars in Kraljevo and Jagodina. The same menu everywhere — visit or order on Wolt and Glovo.',
@@ -916,7 +917,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const t=k=>(T[S.lang]||T.sr)[k]??k;
 const L=(o,f)=>o?(o[f+'_'+S.lang]||o[f+'_sr']||''):'';
 const fmt=(n,d=0)=>Number(n||0).toLocaleString('sr-Latn-RS',{minimumFractionDigits:d,maximumFractionDigits:d});
-const IMGV='11';const img=p=>{p=String(p||'');if(/^cut\//.test(p))return p+'?v='+IMGV;if(/^(menu\/|img\/|\/_blob\/)/.test(p))return p;
+const IMGV='20261210';const img=p=>{p=String(p||'');if(/^cut\//.test(p))return p+'?v='+IMGV;if(/^(menu\/|img\/|\/_blob\/)/.test(p))return p;
   try{const u=new URL(p),cfg=window.SP_CONFIG||{},origin=new URL(cfg.supabaseUrl).origin,bucket=cfg.assetsBucket||'menu';if(u.origin===origin&&u.pathname.startsWith('/storage/v1/object/public/'+bucket+'/'))return u.href}catch(e){}return ''};
 const sortBy=(a,k='sort')=>a.sort((x,y)=>(+x[k]||0)-(+y[k]||0));
 const cats=()=>sortBy(Object.entries(S.cats).map(([id,c])=>({id,...c})));
