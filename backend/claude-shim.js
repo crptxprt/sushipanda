@@ -53,7 +53,7 @@
   async function readColl(collection) {
     const out = []; let from = 0; const PAGE = 1000;
     for (;;) {
-      const { data, error } = await sb.from('docs').select('id,data').eq('collection', collection).range(from, from + PAGE - 1);
+      const { data, error } = await sb.from('docs').select('id,data').eq('collection', collection).order('id').range(from, from + PAGE - 1);
       if (error) throw error;
       out.push(...data); if (data.length < PAGE) break; from += PAGE;
     }
@@ -101,10 +101,25 @@
           if (error) throw error; return { id };
         },
         onSnapshot(cb, errCb) {
-          let alive = true;
-          const pull = () => readColl(name).then(rows => {
-            if (!alive) return; const docs = rows.map(r => snap(r.id, r)); cb({ docs, empty: !docs.length });
-          }).catch(e => fail(e, errCb));
+          let alive = true, busy = false, again = false, last = '';
+          const pull = async () => {
+            if (busy) { again = true; return; }
+            busy = true;
+            do {
+              again = false;
+              try {
+                const rows = await readColl(name);
+                if (alive && !again) {
+                  const signature = JSON.stringify(rows);
+                  if (signature !== last) {
+                    last = signature;
+                    const docs = rows.map(r => snap(r.id, r)); cb({ docs, empty: !docs.length });
+                  }
+                }
+              } catch (e) { if (alive) fail(e, errCb); }
+            } while (alive && again);
+            busy = false;
+          };
           pull(); const off = listen(name, pull);
           return () => { alive = false; off(); };
         },

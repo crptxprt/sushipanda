@@ -190,8 +190,9 @@ footer .giant{font:900 min(18.6vw,280px)/.78 var(--f-d);color:var(--ember);text-
 .cats::-webkit-scrollbar{display:none}
 .cats button{flex:none;border:2px solid var(--ink);background:transparent;border-radius:999px;padding:8px 14px;font:800 15px/1 var(--f-d);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
 .cats button[aria-pressed=true]{background:var(--ink);color:var(--cream)}
+.cat-select{flex:none;width:190px;border:2px solid var(--ink);border-radius:999px;padding:8px 12px;background:var(--paper);color:var(--ink);font:700 14px var(--f-b)}
 .search{flex:none;width:210px;border:2px solid var(--ink);border-radius:999px;padding:9px 14px;background:var(--paper);font:inherit;font-size:14px}
-@media (max-width:700px){.m-tools .wrap{flex-wrap:wrap}.search{width:100%}}
+@media (max-width:700px){.m-tools .wrap{flex-wrap:wrap}.cats{order:1;flex-basis:100%}.cat-select,.search{width:calc(50% - 5px)}}
 .cat-sec{padding-top:48px;scroll-margin-top:160px}
 .cat-sec>h2{font-size:clamp(52px,8vw,110px);display:flex;align-items:baseline;gap:14px;margin-bottom:22px}
 .cat-sec>h2 span{font:600 15px var(--f-b);color:var(--tx-2);letter-spacing:0}
@@ -796,7 +797,7 @@ tr.row-new td{background:#fff4e6!important}
 
 <main class="view" id="v-meni">
   <section class="m-hero"><div class="wrap"><h1 data-i="nMenu"></h1></div><img data-view-src="cut/menu-hero.webp?v=3" alt=""></section>
-  <div class="qr-bar" id="qrBar"></div><div class="m-tools"><div class="wrap"><div class="cats" id="catBar"></div><input class="search" id="q" type="search" data-ph="search" aria-label="Pretraga"></div></div>
+  <div class="qr-bar" id="qrBar"></div><div class="m-tools"><div class="wrap"><div class="cats" id="catBar"></div><select class="cat-select" id="catSelect" aria-label="Kategorija"></select><input class="search" id="q" type="search" data-ph="search" aria-label="Pretraga"></div></div>
   <div class="wrap" id="menuBody"></div>
   <p class="wrap" data-i="menuFootnote" style="padding:30px 0 90px;color:var(--muted);font-size:14px">Cene su u dinarima (RSD) sa PDV-om. Za informacije o alergenima pitajte osoblje.</p>
 </main>
@@ -962,7 +963,11 @@ function renderHome(){
 function renderMenu(){
   if(S.qr){const c=cityList().find(c=>c.id===S.qrCity);$('#qrBar').innerHTML=`<div class="wrap"><b>${t('qrW')}${c?' · '+esc(c.name):''}</b><span>${t('qrP')}</span></div>`}else $('#qrBar').innerHTML='';
   const cs=cats().filter(c=>c.visible!==false),its=items().filter(x=>x.available!==false),q=S.q.trim().toLowerCase();
-  $('#catBar').innerHTML=`<button data-cat="" aria-pressed="${!S.cat}">${t('all')}</button>`+cs.filter(c=>its.some(x=>x.cat===c.id)).map(c=>`<button data-cat="${esc(c.id)}" aria-pressed="${S.cat===c.id}">${esc(L(c,'name'))}</button>`).join('');
+  const populated=cs.filter(c=>its.some(x=>x.cat===c.id));
+  if(S.cat&&!populated.some(c=>c.id===S.cat))S.cat='';
+  $('#catBar').innerHTML=`<button data-cat="" aria-pressed="${!S.cat}">${t('all')}</button>`+populated.map(c=>`<button data-cat="${esc(c.id)}" aria-pressed="${S.cat===c.id}">${esc(L(c,'name'))}</button>`).join('');
+  const select=$('#catSelect');select.setAttribute('aria-label',S.lang==='en'?'Category':'Kategorija');
+  select.innerHTML=`<option value="">${S.lang==='en'?'All categories':'Sve kategorije'}</option>`+populated.map(c=>`<option value="${esc(c.id)}">${esc(L(c,'name'))}</option>`).join('');select.value=S.cat;
   const match=x=>!q||[x.name_sr,x.name_en,x.desc_sr,x.ing_sr,x.ing_en].join(' ').toLowerCase().includes(q);
   const secs=cs.filter(c=>!S.cat||c.id===S.cat).map(c=>{const list=its.filter(x=>x.cat===c.id&&match(x));if(!list.length)return '';
     const withImg=list.filter(x=>img(x.cut)||img(x.img)).length>=list.length/2;
@@ -1532,6 +1537,7 @@ document.addEventListener('click',async e=>{
     if(page&&!d.dish){
       const path=page[1]==='home'?'/':page[1]==='sush1adm'?'/admin':'/'+(page[1]==='sto'?'meni':page[1]);
       const qr=page[1]==='sto'?'?grad='+encodeURIComponent(h.slice(5)):'';
+      if(page[1]==='meni'&&!d.gocat){S.cat='';S.q='';$('#q').value=''}
       if(d.gocat)S.cat=d.gocat;
       if(d.type)S.kType=d.type;
       e.preventDefault();history.pushState(null,'',path+qr+(h.includes('-')?h:''));route();return;
@@ -1540,7 +1546,7 @@ document.addEventListener('click',async e=>{
   if(d.lang){S.lang=d.lang;try{localStorage.setItem('sp_lang',S.lang)}catch(_){}render();return}
   if(d.city){S.city=d.city;try{localStorage.setItem('sp_city',S.city)}catch(_){}renderOrder();return}
   if(b.id==='burger'){const n=$('#nav');n.classList.toggle('open');b.setAttribute('aria-expanded',n.classList.contains('open'));return}
-  if(d.cat!==undefined&&b.closest('#catBar')){S.cat=d.cat;renderMenu();return}
+  if(d.cat!==undefined&&b.closest('#catBar')){S.cat=d.cat;S.q='';$('#q').value='';renderMenu();return}
   if(d.dish){e.preventDefault();openDish(d.dish);return}
   if(b.id==='xClose'){$('#modal').hidden=true;return}
   if(d.type){S.kType=d.type;renderContact()}
@@ -1574,6 +1580,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',async e=>{
   const el=e.target,d=el.dataset;
+  if(el.id==='catSelect'){S.cat=el.value;S.q='';$('#q').value='';renderMenu();return}
   if(el.id==='acat'){S.acat=el.value;renderAdmin();return}
   if(el.id==='e-cat'&&S.edit){const x=readEditor(),orig=S.items[S.edit.id];if(S.edit.isNew||!orig||orig.cat!==x.cat)x.sort=nextItemSort(x.cat);else x.sort=orig.sort;drawEditor();return}
   if(el.id==='eFile'){uploadImg(el.files[0]);return}
@@ -1727,7 +1734,7 @@ function stopInquiries(){if(inqUnsub)inqUnsub();inqUnsub=null}
 
 /* ---------- data ---------- */
 (async()=>{
-  try{const r=await fetch('menu.json');const j=await r.json();S.cats=j.cats;S.items=j.items;S.site=j.site}catch(e){}
+  try{const seed=$('#menu-bootstrap');const j=seed?JSON.parse(seed.textContent):await fetch('menu.json').then(r=>{if(!r.ok)throw new Error('Menu unavailable');return r.json()});S.cats=j.cats;S.items=j.items;S.site=j.site}catch(e){}
   watchHomeBoard();
   route();
   try{const v=$('#heroVid');if(!matchMedia('(max-width:700px)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches){v.src='img/hero.mp4';v.play().catch(()=>{})}}catch(e){}

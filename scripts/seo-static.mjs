@@ -144,6 +144,10 @@ function graph(path, snapshot) {
 
 export function renderSeoHtml(source, path, snapshot) {
   let html = fillText(source);
+  const bootstrap = JSON.stringify(snapshot).replaceAll('<', '\\u003c');
+  const configTag = '<script src="/config.js"></script>';
+  if (!html.includes(configTag)) throw new Error('Missing menu bootstrap insertion point');
+  html = html.replace(configTag, `<script type="application/json" id="menu-bootstrap">${bootstrap}</script>\n${configTag}`);
   html = fillNode(html, 'footPhone', escape(snapshot.site?.phone || ''));
   const view = path === '/' ? 'home' : path.slice(1);
   html = html.replace(`<main class="view" id="v-${view}">`, `<main class="view on" id="v-${view}">`);
